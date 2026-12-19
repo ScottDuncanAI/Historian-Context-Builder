@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Tag hierarchy</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#17263a;background:#f4f6f8;display:flex;flex-direction:column}
+header{background:#183654;color:#fff;padding:10px 18px}
+header h1{font-size:20px;margin:0}
+header p{margin:2px 0 0;font-size:14px}
+header .warn{color:#ffe2a8}
+.layout{flex:1;min-height:0;display:grid;grid-template-columns:minmax(260px,22%) minmax(0,1fr) minmax(320px,30%)}
+.layout>*{min-height:0;overflow:auto}
+.side{background:#fff;border-right:1px solid #c9d3dd;padding:12px}
+main{padding:14px 18px}
+aside{background:#fff;border-left:1px solid #c9d3dd;padding:14px 16px}
+h2{font-size:18px;margin:0 0 6px}
+h3{font-size:15px;margin:16px 0 6px}
+label{display:block;font-weight:600;font-size:13px;margin:8px 0 3px}
+input[type=search],select{width:100%;font:inherit;padding:6px 8px;border:1px solid #8496a8;border-radius:4px;background:#fff;color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #1d64c8;outline-offset:1px}
+.mono,.tagbtn{font-family:ui-monospace,Consolas,"Cascadia Mono",Menlo,monospace}
+.muted{color:#5a6b7c}
+.missing{color:#8a3b00;font-style:italic}
+.tree-head{display:flex;gap:6px;align-items:center;margin:14px 0 4px}
+.tree-head h2{flex:1;margin:0;font-size:15px}
+.small{font-size:12px;padding:2px 7px;border:1px solid #8496a8;background:#f4f6f8;border-radius:4px}
+ul.tree,ul.tree ul{list-style:none;margin:0;padding:0}
+ul.tree ul{padding-left:16px}
+.ti>.row{display:flex;align-items:center;gap:4px;padding:2px 4px;border-radius:4px;cursor:pointer}
+.ti>.row:hover{background:#eaf1f8}
+.ti[aria-selected=true]>.row{background:#d3e4f6;font-weight:600}
+.ti:focus{outline:none}
+.ti:focus-visible>.row{outline:3px solid #1d64c8}
+.twisty{width:16px;flex:none;text-align:center;color:#41566b}
+.count{margin-left:auto;font-size:12px;color:#5a6b7c}
+.lvl{font-size:11px;color:#5a6b7c;text-transform:uppercase;letter-spacing:.03em}
+.unrec>.row>.lbl{color:#8a3b00;font-style:italic}
+.ti.unassigned>.row>.lbl{color:#8a3b00;font-weight:700}
+#results{border:1px solid #c9d3dd;border-radius:4px;margin-top:10px;max-height:45vh;overflow:auto}
+#result-count{margin:0;padding:6px 8px;font-size:13px;background:#eef2f6;border-bottom:1px solid #c9d3dd}
+#result-list{list-style:none;margin:0;padding:0}
+#result-list button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #e1e7ed;background:#fff;padding:6px 8px}
+#result-list button:hover{background:#eaf1f8}
+.r-tag{font-weight:700}
+.r-sub{display:block;font-size:12px;color:#5a6b7c}
+.crumb{font-size:13px;color:#41566b;margin-bottom:2px}
+.crumb span+span:before{content:" \203A  ";color:#8496a8}
+.note{background:#eef2f6;border-left:4px solid #8496a8;padding:6px 10px;margin:8px 0;font-size:14px}
+section.group{background:#fff;border:1px solid #c9d3dd;border-radius:6px;margin:12px 0;padding:8px 12px}
+section.group.hi{box-shadow:0 0 0 3px #9cc3ec}
+section.group h3{margin:2px 0 4px;font-size:16px}
+.chips{font-size:13px;margin:2px 0 6px}
+.chip{display:inline-block;border:1px solid #8496a8;border-radius:10px;padding:0 7px;margin:0 3px 2px 0;font-size:12px;font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;vertical-align:top;padding:5px 6px;border-bottom:1px solid #e1e7ed}
+th{font-size:12px;color:#41566b;font-weight:600;background:#f4f6f8}
+tr.sig td:first-child{border-left:4px solid transparent}
+tr.sig.cur{background:#fff7d1}
+td.pname{font-size:12px;overflow-wrap:anywhere;min-width:12ch}
+.tablewrap{overflow-x:auto}
+.ti.noloop>.row>.lbl{color:#5a6b7c;font-style:italic}
+.tagbtn{white-space:nowrap;background:none;border:0;padding:0;color:#0b4f9c;text-decoration:underline;font-weight:700;text-align:left}
+.linkbtn{background:none;border:0;padding:0;color:#0b4f9c;text-decoration:underline}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:1px 7px;border-radius:4px;white-space:nowrap}
+.st-approved{background:#dff2e5;color:#145c2e;border:1px solid #2e8b4f}
+.st-proposed{background:#fff;color:#1d4f91;border:1px dashed #1d4f91}
+.st-review{background:#fff1cf;color:#7a4a00;border:1px solid #c98a00}
+.st-rejected{background:#fde8e8;color:#8f1d1d;border:1px solid #c24141}
+.st-excluded{background:#eceff2;color:#4a5560;border:1px solid #8496a8}
+tr.s-approved td:first-child{border-left-color:#2e8b4f}
+tr.s-proposed td:first-child{border-left-color:#7da2d6}
+tr.s-review td:first-child{border-left-color:#c98a00}
+tr.s-rejected td:first-child,tr.s-excluded td:first-child{border-left-color:#8496a8}
+tr.s-rejected .tagbtn,tr.s-excluded .tagbtn{text-decoration:line-through}
+dl.f{display:grid;grid-template-columns:max-content 1fr;gap:3px 12px;margin:8px 0}
+dl.f dt{font-weight:600;color:#41566b;font-size:13px}
+dl.f dd{margin:0;overflow-wrap:anywhere}
+.dtag{font-size:20px;font-weight:800;margin:0;overflow-wrap:anywhere}
+.callout{border-radius:4px;padding:6px 10px;margin:8px 0;font-size:14px}
+.callout.approved{background:#dff2e5}
+.callout.proposed{background:#eaf1fb;border:1px dashed #1d4f91}
+.callout.review{background:#fff1cf}
+.callout.rejected,.callout.excluded{background:#eceff2}
+ul.plain{margin:4px 0;padding-left:18px}
+.ev{border:1px solid #e1e7ed;border-radius:4px;padding:6px 8px;margin:6px 0}
+.welcome{max-width:640px}
+details summary{cursor:pointer;font-weight:600;margin-top:10px}
+@media (max-width:1000px){.layout{display:block;overflow:auto}.layout>*{overflow:visible}.side,aside{border:0;border-bottom:1px solid #c9d3dd}}
+</style>
+</head>
+<body>
+<header>
+<h1 id="title">Tag hierarchy</h1>
+<p id="summary"></p>
+<p class="warn">Engineering review required. Proposed and disputed mappings are not approved for use. Browsing does not change any mapping.</p>
+</header>
+<div class="layout">
+<nav class="side" aria-label="Plant hierarchy and search">
+<div role="search">
+<label for="q">Search the whole catalogue</label>
+<input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Historian tag, proposed name, equipment, loop or description" aria-describedby="q-help">
+<div id="q-help" class="muted" style="font-size:12px;margin-top:2px">Matches every signal, including collapsed branches. Press Escape to clear.</div>
+<label for="role">Signal role</label>
+<select id="role"><option value="">All roles</option></select>
+</div>
+<div id="results" hidden>
+<p id="result-count" role="status" aria-live="polite"></p>
+<ul id="result-list" aria-label="Search results"></ul>
+</div>
+<div class="tree-head"><h2 id="tree-label">Site / Area / Unit / Equipment</h2>
+<button type="button" class="small" id="expand-all">Expand all</button>
+<button type="button" class="small" id="collapse-all">Collapse all</button></div>
+<ul class="tree" id="tree" role="tree" aria-labelledby="tree-label"></ul>
+</nav>
+<main id="view" tabindex="-1" aria-label="Signals"></main>
+<aside id="detail" tabindex="-1" aria-label="Tag details"></aside>
+</div>
+<script type="application/json" id="catalogue-data">{"title":"Tag hierarchy","total":14,"status":{"proposed":9,"review":5},"sources":["local"],"roles":{"PV":"process value","SP":"setpoint","OP":"controller output","CMD":"command","FB":"feedback","IND":"indication","MODE":"controller mode","STATUS":"operating status","ALM":"alarm","TRIP":"trip","CALC":"calculation","TOTAL":"total","QUAL":"quality"},"role_order":["PV","SP","OP","FB","CMD","MODE","IND","STATUS","ALM","TRIP","CALC","TOTAL","QUAL"],"signals":[{"signal_id":"0143835b573ca356a59efc32","source":"local","tag":"B1.FIC-100.PV","point_id":"","canonical_name":"RIVERSIDE.UTILITIES.BOILER_1.P_101.FEEDWATER_FLOW.PV","status":"proposed","strength":"single source","site":"Riverside","area":"Utilities","unit":"Boiler 1","asset":"P-101","asset_class":"Pump","property":"feedwater_flow","role":"PV","units":"m3/h","description":"Boiler 1 feedwater flow","engineering":"Boiler 1 feedwater flow. Associated asset P-101. Process value in m3/h.","instrument":"","loop":"FIC-100","location":"","aliases":"","formula":"","inputs":"","range_lo":"","range_hi":"","states":"","material":"","issues":[],"conflicts":[],"warnings":[],"changes":[],"evidence":[],"drawing_taps":[],"review":{},"raw":{"tag":"B1.FIC-100.PV","description":"Boiler 1 feedwater flow","units":"m3/h","role":"PV","loop":"FIC-100","site":"Riverside","area":"Utilities","unit":"Boiler 1","asset":"P-101","property":"feedwater_flow","asset_class":"Pump"},"unrecorded":[]},{"signal_id":"f9a262f0158cfb625c78dc33","source":"local","tag":"B1.FIC-100.SP","point_id":"","canonical_name":"RIVERSIDE.UTILITIES.BOILER_1.P_101.FEEDWATER_FLOW.SP","status":"proposed","strength":"single source","site":"Riverside","area":"Utilities","unit":"Boiler 1","asset":"P-101","asset_class":"Pump","property":"feedwater_flow","role":"SP","units":"m3/h","description":"Boiler 1 feedwater flow setpoint","engineering":"Boiler 1 feedwater flow setpoint. Associated asset P-101. Setpoint in m3/h.","instrument":"","loop":"FIC-100","location":"","aliases":"","formula":"","inputs":"","range_lo":"","range_hi":"","states":"","material":"","issues":[],"conflicts":[],"warnings":[],"changes":[],"evidence":[],"drawing_taps":[],"review":{},"raw":{"tag":"B1.FIC-100.SP","description":"Boiler 1 feedwater flow setpoint","units":"m3/h","role":"SP","loop":"FIC-100","site":"Riverside","area":"Utilities","unit":"Boiler 1","asset":"P-101","property":"feedwater_flow","asset_class":"Pump"},"unrecorded":[]},{"signal_id":"390c44851b0ce4084737e4cf","source":"local","tag":"B1.FIC-100.OP","point_id":"","canonical_name":"RIVERSIDE.UTILITIES.BOILER_1.P_101.FEEDWATER_FLOW.OP","status":"proposed","strength":"single source","site":"Riverside","area":"Utilities","unit":"Boiler 1","asset":"P-101","asset_class":"Pump","property":"feedwater_flow","role":"OP","units":"%","description":"Boiler 1 feedwater flow controller output","engineering":"Boiler 1 feedwater flow controller output. Associated asset P-101. Controller output in %.","instrument":"","loop":"FIC-100","location":"","aliases":"","formula":"","inputs":"","range_lo":"","range_hi":"","states":"","material":"","issues":[],"conflicts":[],"warnings":[],"changes":[],"evidence":[],"drawing_taps":[],"review":{},"raw":{"tag":"B1.FIC-100.OP","description":"Boiler 1 feedwater flow controller output","units":"%","role":"OP","loop":"FIC-100","site":"Riverside","area":"Utilities","unit":"Boiler 1","asset":"P-101","property":"feedwater_flow","asset_class":"Pump"},"unrecorded":[]},{"signal_id":"f019fe15c5fc89a72aab4e6c","source":"local","tag":"B1.PI-110","point_id":"","canonical_name":"RIVERSIDE.UTILITIES.BOILER_1.P_101.DISCHARGE_PRESSURE.IND","status":"proposed","strength":"single source","site":"Riverside","area":"Utilities","unit":"Boiler 1","asset":"P-101","asset_class":"Pump","property":"discharge_pressure","role":"IND","units":"barg","description":"Boiler 1 feed pump discharge pressure","engineering":"Boiler 1 feed pump discharge pressure. Associated asset P-101. Indication in barg.","instrument":"","loop":"","location":"","aliases":"","formula":"","inputs":"","range_lo":"","range_hi":"","states":"","material":"","issues":[],"conflicts":[],"warnings":[],"changes":[],"evidence":[],"drawing_taps":[],"review":{},"raw":{"tag":"B1.PI-110","description":"Boiler 1 feed pump discharge pressure","units":"barg","role":"IND","loop":"","site":"Riverside","area":"Utilities","unit":"Boiler 1","asset":"P-101","property":"discharge_pressure","asset_class":"Pump"},"unrecorded":["loop"]},{"signal_id":"6f2f840d3ba980a8c107028a","source":"local","tag":"B1.FV-100.POS","point_id":"","canonical_name":"RIVERSIDE.UTILITIES.BOILER_1.FV_100.POSITION.FB","status":"proposed","strength":"single source","site":"Riverside","area":"Utilities","unit":"Boiler 1","asset":"FV-100","asset_class":"ControlValve","property":"position","role":"FB","units":"%","description":"Boiler 1 feed valve position feedback","engineering":"Boiler 1 feed valve position feedback. Associated asset FV-100. Feedback in %.","instrument":"","loop":"","location":"","aliases":"","formula":"","inputs":"","range_lo":"","range_hi":"","states":"","material":"","issues":[],"conflicts":[],"warnings":[],"changes":[],"evidence":[],"drawing_taps":[],"review":{},"raw":{"tag":"B1.FV-100.POS","description":"Boiler 1 feed valve position feedback","units":"%","role":"FB","loop":"","site":"Riverside","area":"Utilities","unit":"Boiler 1","asset":"FV-100","property":"position","asset_class":"ControlValve"},"unrecorded":["loop"]},{"signal_id":"3c11523ca285f1ca733cd1c7","source":"local","tag":"B2.FIC-100.PV","point_id":"","canonical_name":"RIVERSIDE.UTILITIES.BOILER_2.P_101.FEEDWATER_FLOW.PV","status":"proposed","strength":"single source","site":"Riverside","area":"Utilities","unit":"Boiler 2","asset":"P-101","asset_class":"Pump","property":"feedwater_flow","role":"PV","units":"m3/h","description":"Boiler 2 feedwater flow","engineering":"Boiler 2 feedwater flow. Associated asset P-101. Process value in m3/h.","instrument":"","loop":"FIC-100","location":"","aliases":"","formula":"","inputs":"","range_lo":"","range_hi":"","states":"","material":"","issues":[],"conflicts":[],"warnings":[],"changes":[],"evidence":[],"drawing_taps":[],"review":{},"raw":{"tag":"B2.FIC-100.PV","description":"Boiler 2 feedwater flow","units":"m3/h","role":"PV","loop":"FIC-100","site":"Riverside","area":"Utilities","unit":"Boiler 2","asset":"P-101","property":"feedwater_flow","asset_class":"Pump"},"unrecorded":[]},{"signal_id":"f43fa1e7f5e7fe7b694075d0","source":"local","tag":"B2.FIC-100.SP","point_id":"","canonical_name":"RIVERSIDE.UTILITIES.BOILER_2.P_101.FEEDWATER_FLOW.SP","status":"proposed","strength":"single source","site":"Riverside","area":"Utilities","unit":"Boiler 2","asset":"P-101","asset_class":"Pump","property":"feedwater_flow","role":"SP","units":"m3/h","description":"Boiler 2 feedwater flow setpoint","engineering":"Boiler 2 feedwater flow setpoint. Associated asset P-101. Setpoint in m3/h.","instrument":"","loop":"FIC-100","location":"","aliases":"","formula":"","inputs":"","range_lo":"","range_hi":"","states":"","material":"","issues":[],"conflicts":[],"warnings":[],"changes":[],"evidence":[],"drawing_taps":[],"review":{},"raw":{"tag":"B2.FIC-100.SP","description":"Boiler 2 feedwater flow setpoint","units":"m3/h","role":"SP","loop":"FIC-100","site":"Riverside","area":"Utilities","unit":"Boiler 2","asset":"P-101","property":"feedwater_flow","asset_class":"Pump"},"unrecorded":[]},{"signal_id":"a936daaefdfdc4092b2f073f","source":"local","tag":"B2.FIC-100.OP","point_id":"","canonical_name":"RIVERSIDE.UTILITIES.BOILER_2.P_101.FEEDWATER_FLOW.OP","status":"proposed","strength":"single source","site":"Riverside","area":"Utilities","unit":"Boiler 2","asset":"P-101","asset_class":"Pump","property":"feedwater_flow","role":"OP","units":"%","description":"Boiler 2 feedwater flow controller output","engineering":"Boiler 2 feedwater flow controller output. Associated asset P-101. Controller output in %.","instrument":"","loop":"FIC-100","location":"","aliases":"","formula":"","inputs":"","range_lo":"","range_hi":"","states":"","material":"","issues":[],"conflicts":[],"warnings":[],"changes":[],"evidence":[],"drawing_taps":[],"review":{},"raw":{"tag":"B2.FIC-100.OP","description":"Boiler 2 feedwater flow controller output","units":"%","role":"OP","loop":"FIC-100","site":"Riverside","area":"Utilities","unit":"Boiler 2","asset":"P-101","property":"feedwater_flow","asset_class":"Pump"},"unrecorded":[]},{"signal_id":"d1aca4aae73bca08061cf07c","source":"local","tag":"B2.FIC-100.MODE","point_id":"","canonical_name":"RIVERSIDE.UTILITIES.BOILER_2.P_101.FEEDWATER_FLOW.MODE","status":"review","strength":"disputed","site":"Riverside","area":"Utilities","unit":"Boiler 2","asset":"P-101","asset_class":"Pump","property":"feedwater_flow","role":"MODE","units":"-","description":"Boiler 2 feedwater flow controller mode","engineering":"Boiler 2 feedwater flow controller mode. Associated asset P-101. Controller mode.","instrument":"","loop":"FIC-100","location":"","aliases":"","formula":"","inputs":"","range_lo":"","range_hi":"","states":"","material":"","issues":["missing state labels"],"conflicts":[],"warnings":[],"changes":[],"evidence":[],"drawing_taps":[],"review":{},"raw":{"tag":"B2.FIC-100.MODE","description":"Boiler 2 feedwater flow controller mode","units":"-","role":"MODE","loop":"FIC-100","site":"Riverside","area":"Utilities","unit":"Boiler 2","asset":"P-101","property":"feedwater_flow","asset_class":"Pump"},"unrecorded":[]},{"signal_id":"aca8e66cb2159bf5df6cd73c","source":"local","tag":"B2.PI-110","point_id":"","canonical_name":"RIVERSIDE.UTILITIES.BOILER_2.P_101.DISCHARGE_PRESSURE.IND","status":"proposed","strength":"single source","site":"Riverside","area":"Utilities","unit":"Boiler 2","asset":"P-101","asset_class":"Pump","property":"discharge_pressure","role":"IND","units":"barg","description":"Boiler 2 feed pump discharge pressure","engineering":"Boiler 2 feed pump discharge pressure. Associated asset P-101. Indication in barg.","instrument":"","loop":"","location":"","aliases":"","formula":"","inputs":"","range_lo":"","range_hi":"","states":"","material":"","issues":[],"conflicts":[],"warnings":[],"changes":[],"evidence":[],"drawing_taps":[],"review":{},"raw":{"tag":"B2.PI-110","description":"Boiler 2 feed pump discharge pressure","units":"barg","role":"IND","loop":"","site":"Riverside","area":"Utilities","unit":"Boiler 2","asset":"P-101","property":"discharge_pressure","asset_class":"Pump"},"unrecorded":["loop"]},{"signal_id":"581e6c3ecd2b13687e129719","source":"local","tag":"B2.TI-901","point_id":"","canonical_name":"RIVERSIDE.UTILITIES.BOILER_2.TBD.TEMPERATURE.IND","status":"review","strength":"disputed","site":"Riverside","area":"Utilities","unit":"Boiler 2","asset":"TBD","asset_class":"","property":"temperature","role":"IND","units":"degC","description":"Boiler 2 economiser outlet temperature","engineering":"Boiler 2 economiser outlet temperature. Associated asset TBD. Indication in degC.","instrument":"","loop":"","location":"","aliases":"","formula":"","inputs":"","range_lo":"","range_hi":"","states":"","material":"","issues":["missing asset"],"conflicts":[],"warnings":[],"changes":[],"evidence":[],"drawing_taps":[],"review":{},"raw":{"tag":"B2.TI-901","description":"Boiler 2 economiser outlet temperature","units":"degC","role":"IND","loop":"","site":"Riverside","area":"Utilities","unit":"Boiler 2","asset":"TBD","property":"temperature","asset_class":""},"unrecorded":["asset","loop"]},{"signal_id":"f1db62728e85fc49d44d1d65","source":"local","tag":"PI-900","point_id":"","canonical_name":"RIVERSIDE.UTILITIES.UNKNOWN.STEAM_HEADER.PRESSURE.IND","status":"review","strength":"disputed","site":"Riverside","area":"Utilities","unit":"","asset":"Steam header","asset_class":"Header","property":"pressure","role":"IND","units":"barg","description":"Steam header pressure","engineering":"Steam header pressure. Associated asset Steam header. Indication in barg.","instrument":"","loop":"","location":"","aliases":"","formula":"","inputs":"","range_lo":"","range_hi":"","states":"","material":"","issues":["missing unit"],"conflicts":[],"warnings":[],"changes":[],"evidence":[],"drawing_taps":[],"review":{},"raw":{"tag":"PI-900","description":"Steam header pressure","units":"barg","role":"IND","loop":"","site":"Riverside","area":"Utilities","unit":"","asset":"Steam header","property":"pressure","asset_class":"Header"},"unrecorded":["unit","loop"]},{"signal_id":"857e20830b906d8d2c72e56b","source":"local","tag":"LI-17.AVG","point_id":"","canonical_name":"RIVERSIDE.UTILITIES.BOILER_1.D_17.LEVEL.CALC","status":"review","strength":"disputed","site":"Riverside","area":"Utilities","unit":"Boiler 1","asset":"D-17","asset_class":"Drum","property":"level","role":"CALC","units":"%","description":"Drum level average of \u003cLT-17A\u003e \u0026 \"LT-17B\"","engineering":"Drum level average of \u003cLT-17A\u003e \u0026 \"LT-17B\". Associated asset D-17. Calculation in %.","instrument":"","loop":"","location":"","aliases":"","formula":"","inputs":"","range_lo":"","range_hi":"","states":"","material":"","issues":["incomplete calculation lineage"],"conflicts":[],"warnings":[],"changes":[],"evidence":[],"drawing_taps":[],"review":{},"raw":{"tag":"LI-17.AVG","description":"Drum level average of \u003cLT-17A\u003e \u0026 \"LT-17B\"","units":"%","role":"CALC","loop":"","site":"Riverside","area":"Utilities","unit":"Boiler 1","asset":"D-17","property":"level","asset_class":"Drum"},"unrecorded":["loop"]},{"signal_id":"a2ea9714159ac5bf6cb7af65","source":"local","tag":"XX-0042","point_id":"","canonical_name":"UNKNOWN.UNKNOWN.UNKNOWN.UNKNOWN.SPARE_POINT.UNKNOWN","status":"review","strength":"disputed","site":"","area":"","unit":"","asset":"","asset_class":"","property":"spare_point","role":"","units":"","description":"Spare point","engineering":"Spare point. Unknown role.","instrument":"","loop":"","location":"","aliases":"","formula":"","inputs":"","range_lo":"","range_hi":"","states":"","material":"","issues":["missing asset","missing role","missing unit","unknown role","incomplete hierarchy"],"conflicts":[],"warnings":[],"changes":[["property","","spare_point","description candidate"]],"evidence":[],"drawing_taps":[],"review":{},"raw":{"tag":"XX-0042","description":"Spare point","units":"","role":"","loop":"","site":"","area":"","unit":"","asset":"","property":"","asset_class":""},"unrecorded":["site","area","unit","asset","loop"]}],"tree":[{"id":"n1","level":"site","label":"Riverside","value":"Riverside","unrecorded":false,"children":[{"id":"n2","level":"area","label":"Utilities","value":"Utilities","unrecorded":false,"children":[{"id":"n3","level":"unit","label":"Boiler 1","value":"Boiler 1","unrecorded":false,"children":[{"id":"n4","level":"equipment","label":"D-17","value":"D-17","unrecorded":false,"path":["Riverside","Utilities","Boiler 1","D-17"],"groups":[{"id":"n5","level":"loop","label":"No loop recorded","loop":"","source":"","unrecorded":true,"signals":[12]}]},{"id":"n6","level":"equipment","label":"FV-100","value":"FV-100","unrecorded":false,"path":["Riverside","Utilities","Boiler 1","FV-100"],"groups":[{"id":"n7","level":"loop","label":"No loop recorded","loop":"","source":"","unrecorded":true,"signals":[4]}]},{"id":"n8","level":"equipment","label":"P-101","value":"P-101","unrecorded":false,"path":["Riverside","Utilities","Boiler 1","P-101"],"groups":[{"id":"n9","level":"loop","label":"FIC-100","loop":"FIC-100","source":"local","unrecorded":false,"signals":[0,1,2]},{"id":"n10","level":"loop","label":"No loop recorded","loop":"","source":"","unrecorded":true,"signals":[3]}]}]},{"id":"n11","level":"unit","label":"Boiler 2","value":"Boiler 2","unrecorded":false,"children":[{"id":"n12","level":"equipment","label":"P-101","value":"P-101","unrecorded":false,"path":["Riverside","Utilities","Boiler 2","P-101"],"groups":[{"id":"n13","level":"loop","label":"FIC-100","loop":"FIC-100","source":"local","unrecorded":false,"signals":[5,6,7,8]},{"id":"n14","level":"loop","label":"No loop recorded","loop":"","source":"","unrecorded":true,"signals":[9]}]}]}]}]},{"id":"unassigned","level":"unassigned","label":"Unassigned","value":"","unrecorded":true,"children":[{"id":"n15","level":"site","label":"Riverside","value":"Riverside","unrecorded":false,"children":[{"id":"n16","level":"area","label":"Utilities","value":"Utilities","unrecorded":false,"children":[{"id":"n17","level":"unit","label":"Boiler 2","value":"Boiler 2","unrecorded":false,"children":[{"id":"n18","level":"equipment","label":"Equipment not recorded (TBD)","value":"TBD","unrecorded":true,"path":["Riverside","Utilities","Boiler 2","Equipment not recorded (TBD)"],"groups":[{"id":"n19","level":"loop","label":"No loop recorded","loop":"","source":"","unrecorded":true,"signals":[10]}]}]},{"id":"n20","level":"unit","label":"Unit not recorded","value":"","unrecorded":true,"children":[{"id":"n21","level":"equipment","label":"Steam header","value":"Steam header","unrecorded":false,"path":["Riverside","Utilities","Unit not recorded","Steam header"],"groups":[{"id":"n22","level":"loop","label":"No loop recorded","loop":"","source":"","unrecorded":true,"signals":[11]}]}]}]}]},{"id":"n23","level":"site","label":"Site not recorded","value":"","unrecorded":true,"children":[{"id":"n24","level":"area","label":"Area not recorded","value":"","unrecorded":true,"children":[{"id":"n25","level":"unit","label":"Unit not recorded","value":"","unrecorded":true,"children":[{"id":"n26","level":"equipment","label":"Equipment not recorded","value":"","unrecorded":true,"path":["Site not recorded","Area not recorded","Unit not recorded","Equipment not recorded"],"groups":[{"id":"n27","level":"loop","label":"No loop recorded","loop":"","source":"","unrecorded":true,"signals":[13]}]}]}]}]}]}]}</script>
+<script>
+(function () {
+"use strict";
+var DATA = JSON.parse(document.getElementById("catalogue-data").textContent);
+var S = DATA.signals, ROLES = DATA.roles, ORDER = DATA.role_order;
+var STATUS = {
+  approved: ["Approved", "An engineer approved this mapping."],
+  proposed: ["Proposed - not approved", "Proposed by the build from the historian export and evidence. No engineer has approved it."],
+  review: ["Needs review", "Disputed or incomplete. Open issues must be resolved before use."],
+  rejected: ["Rejected", "An engineer rejected this mapping."],
+  excluded: ["Excluded", "An engineer excluded this point from the catalogue."]
+};
+var STRENGTH = {
+  documented: "documented: supported by evidence records",
+  "single source": "single source: historian export only",
+  disputed: "disputed: open issues or conflicting claims"
+};
+var NODES = {}, SIG = {}, LOOPS = {};
+var selectedNode = null, selectedSignal = null, onlyGroup = null;
+var tree = document.getElementById("tree"), view = document.getElementById("view"), detail = document.getElementById("detail");
+var q = document.getElementById("q"), roleSel = document.getElementById("role");
+
+function el(tag, attrs, kids) {
+  var e = document.createElement(tag), k, v;
+  for (k in attrs || {}) {
+    v = attrs[k];
+    if (v === null || v === undefined || v === false) continue;
+    if (k === "text") e.textContent = v;
+    else if (k === "class") e.className = v;
+    else if (k.slice(0, 2) === "on") e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v === true ? "" : v);
+  }
+  (kids || []).forEach(function (c) {
+    if (c === null || c === undefined || c === "") return;
+    e.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
+  });
+  return e;
+}
+function clear(e) { while (e.firstChild) e.removeChild(e.firstChild); }
+function plural(n, w) { return n + " " + w + (n === 1 ? "" : "s"); }
+function badge(st) { return el("span", {"class": "badge st-" + st, text: (STATUS[st] || [st || "No status"])[0]}); }
+function notRecorded(text) { return el("span", {"class": "missing", text: text || "Not recorded"}); }
+function roleText(r) {
+  if (!r) return "No role recorded";
+  return ROLES[r] ? r + " - " + ROLES[r] : r + " (unrecognised role)";
+}
+function split(x) { return (x || "").split("|").map(function (a) { return a.trim(); }).filter(Boolean); }
+
+/* ---------- index ---------- */
+function index(node, parent, depth) {
+  NODES[node.id] = {node: node, parent: parent, depth: depth};
+  if (node.level === "equipment") {
+    node.count = 0;
+    node.groups.forEach(function (g) {
+      NODES[g.id] = {node: g, parent: node.id, depth: depth + 1};
+      g.count = g.signals.length;
+      node.count += g.count;
+      g.signals.forEach(function (i) {
+        SIG[i] = {equipment: node.id, group: g.id};
+        if (!g.unrecorded) (LOOPS[g.source + "\u0000" + g.loop] = LOOPS[g.source + "\u0000" + g.loop] || []).push(i);
+      });
+    });
+  } else {
+    node.count = 0;
+    node.children.forEach(function (c) { index(c, node.id, depth + 1); node.count += c.count; });
+  }
+}
+DATA.tree.forEach(function (n) { index(n, null, 1); });
+
+/* ---------- header ---------- */
+(function () {
+  var parts = [plural(DATA.total, "signal")];
+  Object.keys(STATUS).forEach(function (k) { if (DATA.status[k]) parts.push(DATA.status[k] + " " + STATUS[k][0].toLowerCase()); });
+  Object.keys(DATA.status).forEach(function (k) { if (!STATUS[k]) parts.push(DATA.status[k] + " " + k); });
+  document.getElementById("summary").textContent = parts.join(" | ") + (DATA.sources.length ? " | Source historian: " + DATA.sources.join(", ") : "");
+})();
+
+/* ---------- role filter ---------- */
+(function () {
+  var counts = {}, roles;
+  S.forEach(function (s) { counts[s.role] = (counts[s.role] || 0) + 1; });
+  roles = Object.keys(counts).sort(function (a, b) {
+    var ia = ORDER.indexOf(a), ib = ORDER.indexOf(b);
+    if (!a) return 1; if (!b) return -1;
+    ia = ia < 0 ? 999 : ia; ib = ib < 0 ? 999 : ib;
+    return ia - ib || (a < b ? -1 : 1);
+  });
+  roles.forEach(function (r) {
+    roleSel.appendChild(el("option", {value: r || "\u0000none", text: roleText(r) + " (" + counts[r] + ")"}));
+  });
+})();
+function roleOk(s) {
+  var r = roleSel.value;
+  return !r || (r === "\u0000none" ? !s.role : s.role === r);
+}
+
+/* ---------- tree ---------- */
+var LEVELTXT = {site: "Site", area: "Area", unit: "Unit", equipment: "Equipment", loop: "Loop", unassigned: "Missing hierarchy fields"};
+function kids(n) { return n.level === "equipment" ? n.groups : (n.children || []); }
+function renderNode(n) {
+  var has = n.level !== "loop" && kids(n).length > 0;
+  var cls = "ti" + (n.unrecorded ? (n.level === "loop" ? " noloop" : " unrec") : "") + (n.level === "unassigned" ? " unassigned" : "");
+  var li = el("li", {
+    role: "treeitem", id: "ti-" + n.id, "class": cls, tabindex: "-1",
+    "aria-level": NODES[n.id].depth, "aria-selected": "false",
+    "aria-expanded": has ? "false" : null,
+    "aria-label": (n.level === "loop" ? (n.unrecorded ? "" : "Loop ") : "") + n.label + ", " + LEVELTXT[n.level] + ", " + plural(n.count, "signal")
+  });
+  li.dataset.id = n.id;
+  var row = el("div", {"class": "row"}, [
+    el("span", {"class": "twisty", "aria-hidden": "true", text: has ? "\u25B8" : ""}),
+    n.level === "loop" ? el("span", {"class": "lvl", "aria-hidden": "true", text: n.unrecorded ? "" : "loop"}) : null,
+    el("span", {"class": "lbl", text: n.level === "unassigned" ? "Unassigned (missing site, area, unit or equipment)" : n.label}),
+    el("span", {"class": "count", "aria-hidden": "true", text: String(n.count)})
+  ]);
+  row.addEventListener("click", function (ev) {
+    if (ev.target.classList.contains("twisty") && has) { toggle(n.id); focusItem(li); return; }
+    select(n.id); focusItem(li);
+  });
+  li.appendChild(row);
+  if (has) {
+    var ul = el("ul", {role: "group", hidden: true});
+    kids(n).forEach(function (c) { ul.appendChild(renderNode(c)); });
+    li.appendChild(ul);
+  }
+  NODES[n.id].li = li;
+  return li;
+}
+DATA.tree.forEach(function (n) { tree.appendChild(renderNode(n)); });
+
+function isOpen(id) { return NODES[id].li.getAttribute("aria-expanded") === "true"; }
+function setOpen(id, open) {
+  var li = NODES[id].li;
+  if (!li.hasAttribute("aria-expanded")) return;
+  li.setAttribute("aria-expanded", open ? "true" : "false");
+  li.lastChild.hidden = !open;
+  li.firstChild.firstChild.textContent = open ? "\u25BE" : "\u25B8";
+}
+function toggle(id) { setOpen(id, !isOpen(id)); }
+function reveal(id) { var p = NODES[id].parent; while (p) { setOpen(p, true); p = NODES[p].parent; } }
+function visibleItems() {
+  return Array.prototype.filter.call(tree.querySelectorAll("li[role=treeitem]"), function (li) {
+    var p = li.parentElement;
+    while (p && p !== tree) { if (p.hidden) return false; p = p.parentElement; }
+    return true;
+  });
+}
+function focusItem(li, noFocus) {
+  Array.prototype.forEach.call(tree.querySelectorAll("li[tabindex='0']"), function (x) { x.setAttribute("tabindex", "-1"); });
+  li.setAttribute("tabindex", "0");
+  if (!noFocus) li.focus();
+}
+tree.addEventListener("keydown", function (ev) {
+  var li = ev.target.closest("li[role=treeitem]");
+  if (!li) return;
+  var id = li.dataset.id, items = visibleItems(), i = items.indexOf(li), exp = li.hasAttribute("aria-expanded");
+  switch (ev.key) {
+    case "ArrowDown": if (i < items.length - 1) focusItem(items[i + 1]); break;
+    case "ArrowUp": if (i > 0) focusItem(items[i - 1]); break;
+    case "Home": focusItem(items[0]); break;
+    case "End": focusItem(items[items.length - 1]); break;
+    case "ArrowRight":
+      if (exp && !isOpen(id)) setOpen(id, true);
+      else if (exp) focusItem(items[i + 1]);
+      break;
+    case "ArrowLeft":
+      if (exp && isOpen(id)) setOpen(id, false);
+      else if (NODES[id].parent) focusItem(NODES[NODES[id].parent].li);
+      break;
+    case "Enter": case " ":
+      select(id); if (exp && !isOpen(id)) setOpen(id, true); break;
+    default: return;
+  }
+  ev.preventDefault();
+});
+document.getElementById("expand-all").addEventListener("click", function () { Object.keys(NODES).forEach(function (id) { if (NODES[id].li) setOpen(id, true); }); });
+document.getElementById("collapse-all").addEventListener("click", function () {
+  Object.keys(NODES).forEach(function (id) { if (NODES[id].li) setOpen(id, false); });
+  var top = visibleItems()[0];
+  if (top) focusItem(top, true);
+});
+
+/* ---------- selection ---------- */
+function select(id, opts) {
+  opts = opts || {};
+  if (selectedNode && NODES[selectedNode]) NODES[selectedNode].li.setAttribute("aria-selected", "false");
+  selectedNode = id;
+  var rec = NODES[id], li = rec.li;
+  li.setAttribute("aria-selected", "true");
+  reveal(id);
+  focusItem(li, true);
+  li.firstChild.scrollIntoView({block: "nearest"});
+  var n = rec.node;
+  if (n.level === "equipment") { onlyGroup = null; renderEquipment(n); }
+  else if (n.level === "loop") { onlyGroup = n.id; renderEquipment(NODES[rec.parent].node); }
+  else { setOpen(id, true); renderBranch(n); }
+  if (!opts.keepScroll) view.scrollTop = 0;
+}
+function pathOf(n) {
+  var out = [], id = n.id;
+  while (id) { var x = NODES[id].node; if (x.level !== "loop") out.unshift(x); id = NODES[id].parent; }
+  return out;
+}
+function crumbs(n) {
+  return el("div", {"class": "crumb", "aria-label": "Equipment path"}, pathOf(n).map(function (x) {
+    return el("span", {text: x.level === "unassigned" ? "Unassigned" : x.label});
+  }));
+}
+function equipmentUnder(n, out) {
+  if (n.level === "equipment") out.push(n); else n.children.forEach(function (c) { equipmentUnder(c, out); });
+  return out;
+}
+function statusCounts(idx) {
+  var c = {}; idx.forEach(function (i) { c[S[i].status] = (c[S[i].status] || 0) + 1; });
+  return Object.keys(c).map(function (k) { return c[k] + " " + ((STATUS[k] || [k])[0]).toLowerCase(); }).join(", ");
+}
+function sigsOf(eq) { var a = []; eq.groups.forEach(function (g) { a = a.concat(g.signals); }); return a; }
+
+function renderBranch(n) {
+  clear(view);
+  var eqs = equipmentUnder(n, []);
+  view.appendChild(crumbs(n));
+  view.appendChild(el("h2", {text: n.level === "unassigned" ? "Unassigned" : n.label}));
+  if (n.level === "unassigned") view.appendChild(el("p", {"class": "note", text: "These signals are missing a site, area, unit or equipment value (blank or a placeholder such as TBD). They are grouped by the fields they do carry. Nothing has been assigned for them."}));
+  view.appendChild(el("p", {"class": "muted", text: LEVELTXT[n.level] + " | " + plural(n.count, "signal") + " on " + plural(eqs.length, "equipment item") + ". Select equipment to see its signals."}));
+  var t = el("table", {}, [el("thead", {}, [el("tr", {}, [el("th", {text: "Equipment"}), el("th", {text: "Path"}), el("th", {text: "Signals"}), el("th", {text: "Status"})])])]);
+  var tb = el("tbody");
+  eqs.forEach(function (e) {
+    var p = pathOf(e).slice(pathOf(n).length, -1).map(function (x) { return x.label; }).join(" / ");
+    tb.appendChild(el("tr", {}, [
+      el("td", {}, [el("button", {type: "button", "class": "linkbtn", text: e.label, onclick: function () { select(e.id); NODES[e.id].li.focus(); }})]),
+      el("td", {text: p}), el("td", {text: String(e.count)}), el("td", {text: statusCounts(sigsOf(e))})
+    ]));
+  });
+  t.appendChild(tb);
+  view.appendChild(t);
+}
+
+function renderEquipment(eq) {
+  clear(view);
+  var all = sigsOf(eq), classes = {};
+  all.forEach(function (i) { if (S[i].asset_class) classes[S[i].asset_class] = 1; });
+  view.appendChild(crumbs(eq));
+  view.appendChild(el("h2", {}, eq.unrecorded ? [eq.label] : ["Equipment ", el("span", {"class": "mono", text: eq.label})]));
+  view.appendChild(el("p", {"class": "muted", text: [
+    "Class: " + (Object.keys(classes).join(", ") || "not recorded"),
+    plural(all.length, "signal"),
+    plural(eq.groups.filter(function (g) { return !g.unrecorded; }).length, "recorded loop"),
+    statusCounts(all)
+  ].join(" | ")}));
+  if (eq.unrecorded || pathOf(eq).some(function (x) { return x.unrecorded; }))
+    view.appendChild(el("p", {"class": "note", text: "This item sits under Unassigned because part of its site / area / unit / equipment path is not recorded."}));
+  if (onlyGroup) {
+    var g0 = NODES[onlyGroup].node;
+    view.appendChild(el("p", {"class": "note"}, [
+      "Showing " + (g0.unrecorded ? "signals with no recorded loop" : "loop " + g0.label) + " only. ",
+      el("button", {type: "button", "class": "linkbtn", text: "Show all " + plural(all.length, "signal") + " on " + eq.label, onclick: function () { select(eq.id); }})
+    ]));
+  }
+  var hidden = 0;
+  eq.groups.forEach(function (g) {
+    if (onlyGroup && g.id !== onlyGroup) return;
+    var rows = g.signals.filter(roleOk);
+    hidden += g.signals.length - rows.length;
+    if (!rows.length) return;
+    var sec = el("section", {"class": "group", "aria-label": g.unrecorded ? "No loop recorded" : "Loop " + g.label});
+    sec.dataset.group = g.id;
+    sec.appendChild(el("h3", {}, g.unrecorded ? ["No loop recorded"] : ["Loop ", el("span", {"class": "mono", text: g.label})]));
+    var roles = {};
+    g.signals.forEach(function (i) { roles[S[i].role || "(none)"] = 1; });
+    sec.appendChild(el("div", {"class": "chips"}, [g.unrecorded ? "Roles here: " : "Roles recorded for this loop on this equipment: "].concat(
+      Object.keys(roles).map(function (r) { return el("span", {"class": "chip", title: roleText(r === "(none)" ? "" : r), text: r}); }))));
+    if (!g.unrecorded) {
+      var others = (LOOPS[g.source + "\u0000" + g.loop] || []).filter(function (i) { return SIG[i].equipment !== eq.id; });
+      if (others.length) {
+        var byEq = {};
+        others.forEach(function (i) { (byEq[SIG[i].equipment] = byEq[SIG[i].equipment] || []).push(i); });
+        sec.appendChild(el("p", {"class": "chips"}, ["Other signals with the same loop ID on other equipment: "].concat(
+          Object.keys(byEq).map(function (eid, k) {
+            var e2 = NODES[eid].node;
+            return el("span", {}, [k ? "; " : "", el("button", {type: "button", "class": "linkbtn", text: pathOf(e2).map(function (x) { return x.label; }).join(" / "), onclick: function () { select(SIG[byEq[eid][0]].group); }}),
+              " (" + byEq[eid].map(function (i) { return (S[i].role || "no role") + " " + S[i].tag; }).join(", ") + ")"]);
+          }))));
+      }
+    }
+    sec.appendChild(el("div", {"class": "tablewrap"}, [signalTable(rows)]));
+    view.appendChild(sec);
+  });
+  if (hidden) view.appendChild(el("p", {"class": "note", text: plural(hidden, "signal") + " on this equipment hidden by the signal role filter."}));
+}
+function signalTable(rows) {
+  var t = el("table", {}, [el("thead", {}, [el("tr", {}, ["Role", "Historian tag", "Proposed name", "Description", "Units", "Status"].map(function (h) { return el("th", {scope: "col", text: h}); }))])]);
+  var tb = el("tbody");
+  rows.forEach(function (i) {
+    var s = S[i];
+    var tr = el("tr", {"class": "sig s-" + s.status + (i === selectedSignal ? " cur" : "")}, [
+      el("td", {title: roleText(s.role)}, [s.role ? el("strong", {text: s.role}) : notRecorded("none")]),
+      el("td", {}, [el("button", {type: "button", "class": "tagbtn", text: s.tag, "aria-label": "Show details for " + s.tag, onclick: function () { showSignal(i); }})]),
+      el("td", {"class": "mono pname", text: s.canonical_name}),
+      el("td", {}, [s.description ? s.description : notRecorded()]),
+      el("td", {}, [s.units ? s.units : notRecorded("-")]),
+      el("td", {}, [badge(s.status)])
+    ]);
+    tr.dataset.sig = i;
+    tb.appendChild(tr);
+  });
+  t.appendChild(tb);
+  return t;
+}
+
+/* ---------- details ---------- */
+function field(dl, name, value, opts) {
+  opts = opts || {};
+  var dd;
+  if (value === null || value === undefined || value === "" || (Array.isArray(value) && !value.length)) dd = el("dd", {}, [notRecorded(opts.missing)]);
+  else if (value.nodeType) dd = el("dd", {}, [value]);
+  else dd = el("dd", {"class": opts.mono ? "mono" : null, text: String(value)});
+  if (opts.placeholder) dd.appendChild(el("span", {"class": "missing", text: " (placeholder - treated as not recorded)"}));
+  dl.appendChild(el("dt", {text: name}));
+  dl.appendChild(dd);
+}
+function showSignal(i, opts) {
+  opts = opts || {};
+  selectedSignal = i;
+  Array.prototype.forEach.call(view.querySelectorAll("tr.sig"), function (tr) { tr.classList.toggle("cur", Number(tr.dataset.sig) === i); });
+  try { history.replaceState(null, "", "#signal=" + encodeURIComponent(S[i].signal_id)); } catch (e) { /* file:// in some browsers */ }
+  var s = S[i], un = s.unrecorded, eqNode = NODES[SIG[i].equipment].node;
+  clear(detail);
+  detail.appendChild(el("p", {"class": "lvl", text: "Historian tag"}));
+  detail.appendChild(el("h2", {"class": "dtag mono", text: s.tag}));
+  detail.appendChild(el("p", {}, [badge(s.status), " ", el("span", {"class": "muted", text: STRENGTH[s.strength] || s.strength})]));
+  detail.appendChild(el("p", {"class": "callout " + s.status, text: (STATUS[s.status] || ["", "Status not recognised."])[1]}));
+  var dl = el("dl", {"class": "f"});
+  field(dl, "Source historian", s.source);
+  field(dl, "Proposed name", s.canonical_name, {mono: true});
+  field(dl, "Description", s.description);
+  field(dl, "Engineering meaning", s.engineering);
+  field(dl, "Measured property", s.property);
+  field(dl, "Units", s.units);
+  field(dl, "Signal role", s.role ? roleText(s.role) : "", {missing: "No role recorded"});
+  field(dl, "Loop", un.indexOf("loop") >= 0 ? (s.loop || "") : s.loop, {missing: "No loop recorded", placeholder: un.indexOf("loop") >= 0 && !!s.loop, mono: true});
+  var path = el("span", {}, pathOf(eqNode).filter(function (x) { return x.level !== "unassigned"; }).map(function (x, k) {
+    return el("span", {"class": x.unrecorded ? "missing" : null, text: (k ? " / " : "") + x.label});
+  }));
+  path.appendChild(document.createTextNode(" "));
+  path.appendChild(el("button", {type: "button", "class": "linkbtn", text: "Show equipment", onclick: function () { select(eqNode.id); NODES[eqNode.id].li.focus(); }}));
+  field(dl, "Equipment path", path);
+  field(dl, "Equipment class", s.asset_class);
+  field(dl, "Instrument", s.instrument, {mono: true});
+  field(dl, "Measurement location", s.location);
+  field(dl, "Range", s.range_lo || s.range_hi ? (s.range_lo || "?") + " to " + (s.range_hi || "?") + (s.units ? " " + s.units : "") : "");
+  field(dl, "Aliases", split(s.aliases).join("; "));
+  if (s.formula || s.inputs || s.role === "CALC") { field(dl, "Formula", s.formula, {mono: true}); field(dl, "Inputs", split(s.inputs).join(", "), {mono: true}); }
+  if (s.states || s.role === "MODE") field(dl, "State labels", s.states);
+  if (s.material) field(dl, "Material", s.material);
+  if (s.point_id) field(dl, "Point ID", s.point_id, {mono: true});
+  field(dl, "Signal ID", s.signal_id, {mono: true});
+  detail.appendChild(dl);
+
+  detail.appendChild(el("h3", {text: "Review status"}));
+  var rv = el("dl", {"class": "f"});
+  field(rv, "Status", badge(s.status));
+  if (s.review && s.review.decision) {
+    field(rv, "Decision", s.review.decision);
+    field(rv, "Reviewer", s.review.reviewer);
+    field(rv, "Reason", s.review.reason);
+  } else field(rv, "Decision", "", {missing: "No engineering decision recorded"});
+  detail.appendChild(rv);
+  var extra = (s.conflicts || []).concat(s.warnings || []).filter(function (x) { return (s.issues || []).indexOf(x) < 0; });
+  if ((s.issues || []).length) detail.appendChild(el("div", {}, [el("strong", {text: "Open issues"}), el("ul", {"class": "plain"}, s.issues.map(function (x) { return el("li", {text: x}); }))]));
+  else detail.appendChild(el("p", {"class": "muted", text: "No open issues recorded."}));
+  if (extra.length) detail.appendChild(el("div", {}, [el("strong", {text: "Conflicts and warnings noted before approval"}), el("ul", {"class": "plain"}, extra.map(function (x) { return el("li", {text: x}); }))]));
+
+  detail.appendChild(el("h3", {text: "Mapping evidence"}));
+  if ((s.evidence || []).length) {
+    s.evidence.forEach(function (ref) {
+      var keys = Object.keys(ref).filter(function (k) { return ref[k] && ["tag", "source", "evidence"].indexOf(k) < 0; });
+      detail.appendChild(el("div", {"class": "ev"}, [
+        el("div", {}, [el("strong", {text: "Citation: "}), ref.evidence ? ref.evidence : notRecorded()]),
+        keys.length ? el("ul", {"class": "plain"}, keys.map(function (k) { return el("li", {}, [el("span", {"class": "muted", text: k + ": "}), String(ref[k])]); })) : null
+      ]));
+    });
+  } else detail.appendChild(el("p", {"class": "missing", text: "No evidence records supplied. This mapping relies on the historian export alone."}));
+  if ((s.changes || []).length) {
+    var ct = el("table", {}, [el("thead", {}, [el("tr", {}, ["Field", "Historian export", "Now", "Basis"].map(function (h) { return el("th", {scope: "col", text: h}); }))])]);
+    var cb = el("tbody");
+    s.changes.forEach(function (c) {
+      cb.appendChild(el("tr", {}, [el("td", {text: c[0]}), el("td", {}, [c[1] ? String(c[1]) : notRecorded("blank")]), el("td", {}, [c[2] ? String(c[2]) : notRecorded("blank")]), el("td", {text: c[3]})]));
+    });
+    ct.appendChild(cb);
+    detail.appendChild(el("p", {}, [el("strong", {text: "Field changes and their basis"})]));
+    detail.appendChild(ct);
+  } else detail.appendChild(el("p", {"class": "muted", text: "No fields changed from the historian export."}));
+  if ((s.drawing_taps || []).length) {
+    detail.appendChild(el("p", {}, [el("strong", {text: "Drawing measurement taps"})]));
+    detail.appendChild(el("ul", {"class": "plain"}, s.drawing_taps.map(function (e) { return el("li", {text: e.source + " " + e.type + " " + e.target}); })));
+  }
+  var raw = el("table");
+  Object.keys(s.raw || {}).forEach(function (k) { raw.appendChild(el("tr", {}, [el("th", {scope: "row", text: k}), el("td", {}, [s.raw[k] !== "" ? String(s.raw[k]) : notRecorded("blank")])])); });
+  detail.appendChild(el("details", {}, [el("summary", {text: "Original historian export row"}), raw]));
+  if (!opts.quiet) detail.scrollTop = 0;
+}
+
+/* ---------- search ---------- */
+var HAY = S.map(function (s) {
+  return [s.tag, s.canonical_name, s.site, s.area, s.unit, s.asset, s.loop, s.description, s.instrument, s.aliases].join("\n").toLowerCase();
+});
+function search() {
+  var text = q.value.trim().toLowerCase(), words = text.split(/\s+/).filter(Boolean);
+  var box = document.getElementById("results"), list = document.getElementById("result-list"), count = document.getElementById("result-count");
+  if (!words.length && !roleSel.value) { box.hidden = true; return; }
+  var hits = [];
+  S.forEach(function (s, i) {
+    if (!roleOk(s)) return;
+    for (var w = 0; w < words.length; w++) if (HAY[i].indexOf(words[w]) < 0) return;
+    var t = s.tag.toLowerCase(), rank = !words.length ? 3 : t === text ? 0 : t.indexOf(text) === 0 ? 1 : t.indexOf(text) >= 0 ? 2 : 3;
+    hits.push([rank, s.tag.toLowerCase(), i]);
+  });
+  hits.sort(function (a, b) { return a[0] - b[0] || (a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : a[2] - b[2]); });
+  clear(list);
+  var LIMIT = 300;
+  hits.slice(0, LIMIT).forEach(function (h) {
+    var i = h[2], s = S[i], eq = NODES[SIG[i].equipment].node;
+    var sub = pathOf(eq).filter(function (x) { return x.level !== "unassigned"; }).map(function (x) { return x.label; }).join(" / ");
+    list.appendChild(el("li", {}, [el("button", {type: "button", onclick: function () { revealSignal(i); }}, [
+      el("span", {"class": "r-tag mono", text: s.tag}), " ", badge(s.status),
+      el("span", {"class": "r-sub", text: (s.role || "no role") + (s.loop ? " | loop " + s.loop : "") + " | " + (eq.unrecorded || pathOf(eq)[0].level === "unassigned" ? "Unassigned: " : "") + sub}),
+      el("span", {"class": "r-sub", text: s.description || "(no description)"})
+    ])]));
+  });
+  count.textContent = (hits.length ? plural(hits.length, "matching signal") : "No matching signals") + (hits.length > LIMIT ? ", first " + LIMIT + " shown" : "") + (roleSel.value ? " (role filter on)" : "");
+  box.hidden = false;
+}
+function refreshView() {
+  if (!selectedNode) return;
+  var n = NODES[selectedNode].node;
+  if (n.level === "loop") renderEquipment(NODES[NODES[selectedNode].parent].node);
+  else if (n.level === "equipment") renderEquipment(n);
+}
+function revealSignal(i) {
+  select(SIG[i].equipment);
+  showSignal(i);
+  var tr = view.querySelector("tr[data-sig='" + i + "']");
+  if (tr) tr.scrollIntoView({block: "center", inline: "nearest"});
+  view.scrollLeft = 0;
+}
+q.addEventListener("input", search);
+q.addEventListener("keydown", function (ev) { if (ev.key === "Escape") { q.value = ""; search(); } });
+roleSel.addEventListener("change", function () { refreshView(); search(); });
+
+/* ---------- start ---------- */
+DATA.tree.forEach(function (n) { if (n.level !== "unassigned") setOpen(n.id, true); n.children.forEach(function (c) { if (n.level !== "unassigned") setOpen(c.id, true); }); });
+var first = visibleItems()[0];
+if (first) focusItem(first, true);
+function welcome() {
+  clear(view);
+  view.appendChild(el("div", {"class": "welcome"}, [
+    el("h2", {text: "Browse the tag catalogue"}),
+    el("p", {text: "Expand a site, area and unit in the tree, then select an equipment item to see all of its historian signals grouped by control loop. Select a loop under the equipment to see only that loop. Select a historian tag to see its proposed name, units, role, equipment path, review status and evidence."}),
+    el("p", {text: "Use the search box to find any tag, proposed name, equipment, loop or description, even in collapsed branches. Selecting a result opens its equipment in the tree."}),
+    el("p", {text: "Keyboard: Tab to the tree, then use the arrow keys to move, Right and Left to expand and collapse, and Enter to select."}),
+    el("p", {}, ["Status key: ", badge("approved"), " ", badge("proposed"), " ", badge("review"), " ", badge("rejected"), " ", badge("excluded")])
+  ]));
+  clear(detail);
+  detail.appendChild(el("p", {"class": "muted", text: "Select a historian tag to see its details."}));
+}
+welcome();
+var m = /^#signal=(.+)$/.exec(location.hash);
+if (m) {
+  var want = decodeURIComponent(m[1]);
+  for (var k = 0; k < S.length; k++) if (S[k].signal_id === want) { revealSignal(k); break; }
+}
+})();
+</script>
+</body>
+</html>

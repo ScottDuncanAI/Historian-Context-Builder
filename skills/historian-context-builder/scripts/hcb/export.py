@@ -5,6 +5,7 @@ import sqlite3
 from collections import defaultdict
 from pathlib import Path
 
+from . import browser
 from .reconcile import EDIT, PATH, ROLES, reconcile, split
 from .tables import csvout, dump, excel, filehash, read
 
@@ -173,6 +174,7 @@ def package(out, signals, graph, policy, exceptions):
     keys = ["source", "tag", "canonical_name", "status", "signal_id"]
     csvout(out / "tag_cross_reference.csv", signals, keys)
     excel(out / "asset_hierarchy.xlsx", sorted(signals, key=tree), PATH + keys)
+    browser.write(out / "tag_hierarchy.html", signals)
     excel(
         out / "master_tag_dictionary.xlsx",
         signals,

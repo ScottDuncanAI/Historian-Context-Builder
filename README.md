@@ -69,6 +69,7 @@ Open **data_quality_report.html** first. The [field guide](skills/historian-cont
 ```text
 work/v2/
   data_quality_report.html    point issues and checks
+  tag_hierarchy.html          clickable equipment tree and tag details, works offline
   engineering_review.xlsx     editable copy for decisions
   asset_hierarchy.xlsx        points grouped by equipment
   master_tag_dictionary.xlsx  descriptions, changes and evidence
@@ -79,6 +80,14 @@ work/v2/
   model/                      searchable database, signal records and relationships
   pi_af/                      draft PI Asset Framework planning sheets
 ```
+
+**tag_hierarchy.html** is a tag browser for process engineers. Double-click it. It opens in any modern browser with no server, internet connection or installation, so it can be copied to a plant laptop or emailed as one file.
+
+- **Browse.** Expand Site › Area › Unit › Equipment in the tree. Selecting an equipment item shows all its signals, grouped by recorded control loop, with PV, SP, OP, feedback and mode side by side. Signals with no recorded loop have their own group. Points missing a site, area, unit or equipment sit under **Unassigned**.
+- **Find.** Search by original historian tag, proposed name, equipment, loop or description across the whole catalogue, even in collapsed branches. Selecting a result opens its place in the tree. Filter by signal role.
+- **Inspect.** Selecting a tag shows its source historian, proposed name, description, property, units, role, loop, equipment path, review status and the evidence behind each field change. Proposed and disputed mappings are labelled differently from approved ones.
+
+The page is read-only. It is generated from the same signal records as the workbooks and the checker confirms it matches them. Try the prebuilt pages for [HistorianRCA](examples/historianrca/results/tag_hierarchy.html) and a [small boiler-house example](examples/tag-browser/README.md) with repeated equipment names and missing fields. On GitHub, download the file and open it locally to use it.
 
 ## Tested on HistorianRCA
 
@@ -109,8 +118,9 @@ skills/historian-context-builder/
   references/                 mapping and validation guides
   scripts/                    import, reconciliation, export, validation and search
 examples/historianrca/        simulated point list and engineering evidence
+examples/tag-browser/         small tag list for trying tag_hierarchy.html
 docs/                         diagram and drawing script
-tests/                        plant and data quality tests
+tests/                        plant, data quality and tag browser tests
 ```
 
 ## Development

@@ -1,0 +1,15 @@
+tag,description,units,role,loop,site,area,unit,equipment,property,asset_class
+B1.FIC-100.PV,Boiler 1 feedwater flow,m3/h,PV,FIC-100,Riverside,Utilities,Boiler 1,P-101,feedwater_flow,Pump
+B1.FIC-100.SP,Boiler 1 feedwater flow setpoint,m3/h,SP,FIC-100,Riverside,Utilities,Boiler 1,P-101,feedwater_flow,Pump
+B1.FIC-100.OP,Boiler 1 feedwater flow controller output,%,OP,FIC-100,Riverside,Utilities,Boiler 1,P-101,feedwater_flow,Pump
+B1.PI-110,Boiler 1 feed pump discharge pressure,barg,IND,,Riverside,Utilities,Boiler 1,P-101,discharge_pressure,Pump
+B1.FV-100.POS,Boiler 1 feed valve position feedback,%,FB,,Riverside,Utilities,Boiler 1,FV-100,position,ControlValve
+B2.FIC-100.PV,Boiler 2 feedwater flow,m3/h,PV,FIC-100,Riverside,Utilities,Boiler 2,P-101,feedwater_flow,Pump
+B2.FIC-100.SP,Boiler 2 feedwater flow setpoint,m3/h,SP,FIC-100,Riverside,Utilities,Boiler 2,P-101,feedwater_flow,Pump
+B2.FIC-100.OP,Boiler 2 feedwater flow controller output,%,OP,FIC-100,Riverside,Utilities,Boiler 2,P-101,feedwater_flow,Pump
+B2.FIC-100.MODE,Boiler 2 feedwater flow controller mode,-,MODE,FIC-100,Riverside,Utilities,Boiler 2,P-101,feedwater_flow,Pump
+B2.PI-110,Boiler 2 feed pump discharge pressure,barg,IND,,Riverside,Utilities,Boiler 2,P-101,discharge_pressure,Pump
+B2.TI-901,Boiler 2 economiser outlet temperature,degC,IND,,Riverside,Utilities,Boiler 2,TBD,temperature,
+PI-900,Steam header pressure,barg,IND,,Riverside,Utilities,,Steam header,pressure,Header
+LI-17.AVG,"Drum level average of <LT-17A> & ""LT-17B""",%,CALC,,Riverside,Utilities,Boiler 1,D-17,level,Drum
+XX-0042,Spare point,,,,,,,,,

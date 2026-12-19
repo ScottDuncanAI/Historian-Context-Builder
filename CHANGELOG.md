@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Added `tag_hierarchy.html`, an offline tag browser with an equipment tree, loop grouping, search, a role filter and tag details with evidence. The checker confirms it matches the signal records.
+- Added a small tag-browser example with repeated equipment names and missing hierarchy fields.
+
 ## 0.1.0
 
 Engineers can reconcile historian exports with drawings and review proposed mappings.
