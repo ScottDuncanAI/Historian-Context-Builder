@@ -1,0 +1,31 @@
+{
+  "source": "HistorianRCA",
+  "site": "DEMO",
+  "area": "SIM",
+  "relationships": [
+    {
+      "source": "TIC-101",
+      "type": "CASCADES_TO",
+      "target": "FIC-201",
+      "evidence": "PROCESS_DESCRIPTION.md sections 4 and 5"
+    },
+    {
+      "source": "FIC-201",
+      "type": "ACTUATES",
+      "target": "TV-101",
+      "evidence": "PROCESS_DESCRIPTION.md sections 4 and 5"
+    },
+    {
+      "source": "LIC-101",
+      "type": "ACTUATES",
+      "target": "LV-101",
+      "evidence": "PROCESS_DESCRIPTION.md sections 4 and 5"
+    },
+    {
+      "source": "E-101",
+      "type": "HEATS",
+      "target": "TK-101",
+      "evidence": "PROCESS_DESCRIPTION.md sections 4 and 5"
+    }
+  ]
+}

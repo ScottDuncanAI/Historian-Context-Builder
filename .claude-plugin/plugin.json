@@ -1,0 +1,19 @@
+{
+  "name": "historian-context-builder",
+  "version": "0.1.0",
+  "description": "Match historian points to equipment and trace their meaning.",
+  "author": {
+    "name": "Scott Duncan",
+    "url": "https://scottduncanai.com/"
+  },
+  "homepage": "https://github.com/ScottDuncanAI/Historian-Context-Builder",
+  "license": "MIT",
+  "keywords": [
+    "historian",
+    "process-engineering",
+    "chemical-engineering"
+  ],
+  "skills": [
+    "./skills/historian-context-builder"
+  ]
+}

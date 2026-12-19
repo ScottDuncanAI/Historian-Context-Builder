@@ -1,0 +1,6 @@
+tag,asset,instrument,role,units
+TIC-101.PV,TK-101,TT-101,PV,degC
+FIC-201.PV,E-101,FT-201,PV,kg/h
+LIC-101.PV,TK-101,LT-101,PV,m
+TV-101.POS,TV-101,,FB,%
+FIC-201.OP,TV-101,,OP,%

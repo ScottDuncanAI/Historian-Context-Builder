@@ -1,0 +1,86 @@
+{
+  "Pump": [
+    "Suction pressure",
+    "Discharge pressure",
+    "Motor current",
+    "Running status",
+    "Vibration",
+    "Volumetric flow"
+  ],
+  "Compressor": [
+    "Suction pressure",
+    "Discharge temperature",
+    "Speed",
+    "Power"
+  ],
+  "HeatExchanger": [
+    "Inlet temperature",
+    "Outlet temperature",
+    "Duty",
+    "Differential pressure"
+  ],
+  "HeatingCoil": [
+    "Steam mass flow",
+    "Duty",
+    "Condensate temperature"
+  ],
+  "Tank": [
+    "Temperature",
+    "Level",
+    "Pressure"
+  ],
+  "Vessel": [
+    "Level",
+    "Pressure",
+    "Temperature"
+  ],
+  "Reactor": [
+    "Temperature",
+    "Pressure",
+    "Agitator speed"
+  ],
+  "Column": [
+    "Top temperature",
+    "Bottom temperature",
+    "Reflux flow"
+  ],
+  "Boiler": [
+    "Steam mass flow",
+    "Drum level",
+    "Fuel flow"
+  ],
+  "CoolingTower": [
+    "Supply temperature",
+    "Return temperature",
+    "Fan speed"
+  ],
+  "ControlValve": [
+    "Position",
+    "Demand"
+  ],
+  "Motor": [
+    "Current",
+    "Speed",
+    "Power"
+  ],
+  "Drive": [
+    "Speed",
+    "Frequency",
+    "Torque"
+  ],
+  "Analyzer": [
+    "Concentration",
+    "Status"
+  ],
+  "Controller": [
+    "Process value",
+    "Setpoint",
+    "Output",
+    "Mode"
+  ],
+  "Header": [
+    "Pressure",
+    "Temperature",
+    "Flow"
+  ]
+}

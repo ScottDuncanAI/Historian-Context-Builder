@@ -1,0 +1,127 @@
+# Historian Context Builder
+
+By Scott Duncan. Reach me on [LinkedIn](https://www.linkedin.com/in/scottduncanai/) or at [scottduncanai.com](https://scottduncanai.com/).
+
+**Find the historian point that measures what you want, even when the drawing and the historian use different names.**
+
+`historian-context-builder` is a [Claude skill](https://code.claude.com/docs/en/skills) that turns a plant tag export and engineering records into a searchable equipment hierarchy.
+
+- **Equipment.** Group points by site, area, unit, asset, measured property and signal role.
+- **Names.** Propose consistent names and keep the exact original point beside each one.
+- **Descriptions.** Explain what each point represents, where it is measured and which loop uses it.
+- **Repairs.** See which fields changed, which records support them and where two sources disagree.
+
+Ask "Which point is the actual steam valve position?" or "Do these two cooling water flows mean the same thing?"
+
+**Drawing support.** The skill can read the graph from [P&ID to Knowledge Graph](https://github.com/ScottDuncanAI/PID-to-Knowledge-Graph). The [worked example](examples/historianrca/README.md) uses the tag list and process description from [HistorianRCA](https://github.com/ScottDuncanAI/HistorianRCA).
+
+## Quick start
+
+No programming is needed. You need [Claude Code](https://code.claude.com/docs/en/overview) (the desktop app or the terminal version) and [Python](https://www.python.org/downloads/) 3.11 or newer (3.12 is the best choice).
+
+1. **Download the skill.** On this page, click the green **Code** button, then **Download ZIP**. Unzip the file.
+2. **Install it.** In the unzipped folder, open `skills` and copy the `historian-context-builder` folder into your personal Claude skills folder.
+
+   | System | Skills folder |
+   |---|---|
+   | Windows | `C:\Users\<your user name>\.claude\skills\` |
+   | macOS | `/Users/<your user name>/.claude/skills/` |
+
+   If the folder does not exist, create it. To see hidden folders, use **View → Show → Hidden items** in Windows File Explorer or **Cmd + Shift + .** in Finder. Codex users can copy the same skill folder into `~/.codex/skills/`.
+3. **Add your files.** Make a new folder for the project. Start with a CSV or Excel file with a tag column. Add the current drawing PDFs or their `graph.json`, equipment list, instrument index, controller settings and naming rules if available. Use only records cleared for your chosen assistant. Open that folder in Claude Code. In the desktop app, start a new Code session and choose the folder.
+
+   No plant files at hand? Open [the example folder](examples/historianrca) and use the supplied evidence and policy.
+4. **Ask Claude to build the catalogue.**
+
+> Map my historian points to equipment. Check the descriptions against the drawings. Keep the original point names, propose consistent names and show me any disagreements before I approve anything.
+
+   The skill loads by itself. The first time, Claude installs the Python packages it needs and asks your permission before running commands. A tag list alone is a quick first pass. Reading drawings and resolving conflicting revisions can take longer.
+5. **Check the results.** Open `data_quality_report.html` in the latest output folder under `work`. Check a familiar loop. Save a separate copy of `engineering_review.xlsx` for decisions, then ask Claude to rebuild and check those decisions.
+
+> Show me the demand and the actual travel of TV-101. Where did you find each mapping?
+
+## How it works
+
+![Plant records, trace measurements with Claude, reconcile points with scripts, review mappings, check exports and open the plant catalogue](docs/how-it-works.svg)
+
+**Claude interprets engineering records, scripts run repeatable checks and you decide which mappings to approve.** The drawing can show a transmitter while the historian records the controller input. Recognising that connection takes evidence from both systems.
+
+### 1. Trace measurements
+
+Claude identifies the measurement location, engineering units and control function. In the example, the steam transmitter FT-201 appears in the historian as `FIC-201.PV`. The process description records that connection.
+
+### 2. Reconcile points
+
+Scripts compare exact point identifiers across sources, standardise familiar unit spellings, propose missing fields and keep conflicting claims. The original record stays with every proposal. A pipe tap identifies a location. An engineer may still need to identify the equipment it serves.
+
+### 3. Review mappings
+
+Inspect the changes and their sources. Correct a field, record your name and reason, then approve, reject or exclude the row. The next build checks for changed evidence before reusing decisions. New output goes into a fresh folder.
+
+### 4. Check exports
+
+The checker reopens the files, compares the inventory and names, checks units and roles, and tests any supplied reference values. It flags a pressure labelled as temperature or a position demand labelled as feedback. A failed check blocks lookups. Unapproved points remain visible for investigation.
+
+## Outputs
+
+Open **data_quality_report.html** first. The [field guide](skills/historian-context-builder/references/field-guide.md) explains the inputs and the [validation guide](skills/historian-context-builder/references/validation.md) explains the records and search tools.
+
+```text
+work/v2/
+  data_quality_report.html    point issues and checks
+  engineering_review.xlsx     editable copy for decisions
+  asset_hierarchy.xlsx        points grouped by equipment
+  master_tag_dictionary.xlsx  descriptions, changes and evidence
+  tag_cross_reference.csv     original and proposed names
+  naming_convention.md        naming rules and signal roles
+  validation.json             check results for other software
+  changes.json                differences when a previous build is supplied
+  model/                      searchable database, signal records and relationships
+  pi_af/                      draft PI Asset Framework planning sheets
+```
+
+## Tested on HistorianRCA
+
+The simulated heated tank has a temperature controller that sets the target for a steam flow controller. The valve command and measured travel are separate points. Neighbouring units include two flows with the same description.
+
+- All 90 point names survived. The example produced 90 distinct proposed names, 69 proposals without open issues and 21 points requiring review.
+- Five records lost three fields each in a damaged copy. The supplied evidence restored all 15 fields. Five conflicting records and both copies of a duplicated point went to review.
+- Ten searches with a specified signal role returned the intended single candidate. An ambiguous flow request returned both candidates.
+
+These were development examples. See [the test record](DEMO.md) for the limits of the checks.
+
+## Limitations
+
+- **A tag list may leave gaps.** Missing drawings, undocumented calculations and ambiguous point names require engineering evidence.
+- **The search uses words and filters.** The assistant breaks down a longer question. A unique search result alone cannot approve a measurement.
+- **The PI sheets are drafts.** Check parent paths, templates and references against your local PI Builder export. The skill has no live PI connection.
+- **The example is simulated.** No operating plant, live archive or production scale test is represented.
+
+## Disclaimer
+
+**Engineering review required.** A qualified engineer must check the catalogue before use in design, operations, management of change or safety studies.
+
+## Repository layout
+
+```text
+skills/historian-context-builder/
+  SKILL.md                    assistant workflow
+  references/                 mapping and validation guides
+  scripts/                    import, reconciliation, export, validation and search
+examples/historianrca/        simulated point list and engineering evidence
+docs/                         diagram and drawing script
+tests/                        plant and data quality tests
+```
+
+## Development
+
+```bash
+pip install -e ".[dev]"
+pytest
+```
+
+Run `hcb --help` for command line options. See [the example](examples/historianrca/README.md) for a reproducible build.
+
+## License
+
+MIT. See [LICENSE](LICENSE). The HistorianRCA example data and derived material use [CC BY 4.0](examples/historianrca/SOURCE.md).

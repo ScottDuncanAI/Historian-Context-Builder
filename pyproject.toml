@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "historian-context-builder"
+version = "0.1.0"
+description = "Reconcile historian points with plant assets and measurement evidence."
+requires-python = ">=3.11"
+dependencies = ["openpyxl>=3.1", "mcp>=1.12,<2"]
+authors = [{ name = "Scott Duncan" }]
+license = {file = "LICENSE"}
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+hcb = "hcb.cli:main"
+
+[tool.setuptools]
+package-dir = {"" = "skills/historian-context-builder/scripts"}
+packages = ["hcb"]
+
+[tool.setuptools.package-data]
+hcb = ["*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["skills/historian-context-builder/scripts"]

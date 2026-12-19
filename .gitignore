@@ -1,0 +1,28 @@
+# Working and output folders from runs (add the project's own)
+work/
+results/
+!examples/**/results/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+build/
+dist/
+
+# Secrets and personal settings
+.env
+.env.*
+.claude/settings.local.json
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+.ruff_cache/
+plant_context/
