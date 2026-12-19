@@ -2,16 +2,16 @@
 
 By Scott Duncan. Reach me on [LinkedIn](https://www.linkedin.com/in/scottduncanai/) or at [scottduncanai.com](https://scottduncanai.com/).
 
-**Find the historian point that measures what you want, even when the drawing and the historian use different names.**
+**Maps historian tags to the equipment, measurement locations, and control loops they describe.**
 
-`historian-context-builder` is a [Claude skill](https://code.claude.com/docs/en/skills) that turns a plant tag export and engineering records into a searchable equipment hierarchy.
+This [Claude skill](https://code.claude.com/docs/en/skills) builds a reusable context layer for AI applications from a tag export and engineering records. It preserves each native point name and records what the signal represents, how it relates to other signals, and what evidence supports the mapping.
+
+Once an engineer reviews those mappings, a mass balance, a boiler audit, and a troubleshooting agent can all use them to select the right data. For example, an agent investigating low steam flow can distinguish the valve position the controller requested from the travel the valve actually reported.
 
 - **Equipment.** Group points by site, area, unit, asset, measured property and signal role.
 - **Names.** Propose consistent names and keep the exact original point beside each one.
 - **Descriptions.** Explain what each point represents, where it is measured and which loop uses it.
 - **Repairs.** See which fields changed, which records support them and where two sources disagree.
-
-Ask "Which point is the actual steam valve position?" or "Do these two cooling water flows mean the same thing?"
 
 **Drawing support.** The skill can read the graph from [P&ID to Knowledge Graph](https://github.com/ScottDuncanAI/PID-to-Knowledge-Graph). The [worked example](examples/historianrca/README.md) uses the tag list and process description from [HistorianRCA](https://github.com/ScottDuncanAI/HistorianRCA).
 
