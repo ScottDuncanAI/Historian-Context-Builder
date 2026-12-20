@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "historian-context-builder"
-version = "0.1.0"
+version = "0.1.1"
 description = "Reconcile historian points with plant assets and measurement evidence."
 requires-python = ">=3.11"
 dependencies = ["openpyxl>=3.1", "mcp>=1.12,<2"]
