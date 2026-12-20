@@ -119,8 +119,18 @@ def canonical(k, v):
     return v
 
 
+# Engineering unit spellings that suggest a "Unit" column holds units, not the process unit.
+ENG_UNITS = {
+    norm(u)
+    for u in "degC degF °C °F % bar barg bara kPa Pa MPa psi psig psia mbar kg/h kg/s t/h "
+    "lb/h m3/h L/min gpm mm kW MW rpm Hz ppm pH mS/cm".split()
+}
+
+
 def issues(s):
     out = []
+    if norm(s["unit"]) in ENG_UNITS:
+        out.append("unit looks like engineering units. Map that column to units")
     for k in ["asset", "property", "description", "role", "unit"]:
         if empty(s[k]) or (k == "description" and norm(s[k]) == norm(s["tag"])):
             out.append("missing " + k)
