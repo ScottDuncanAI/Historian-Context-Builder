@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Added `tag_hierarchy.html`, an offline tag browser with an equipment tree, loop grouping, search, a role filter and tag details with evidence. The checker confirms it matches the signal records.
+- Added a small tag-browser example with repeated equipment names and missing hierarchy fields.
+- Fixed a blank process unit being reported as holding engineering units.
+
 ## 0.1.1
 
 - Flags a "Unit" column that holds engineering units such as barg or degC, so it can be mapped to units instead of being read as the process unit.

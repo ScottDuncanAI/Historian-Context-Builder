@@ -174,3 +174,8 @@ def test_unit_column_holding_engineering_units():
     assert "unit looks like engineering units. Map that column to units" in s["issues"]
     assert s["status"] == "review"
     assert not any("engineering units" in i for i in run(BASE)[0]["issues"])
+    percent = run({**BASE, "unit": "%"})[0]
+    assert any("engineering units" in i for i in percent["issues"])
+    blank = run({**BASE, "unit": ""})[0]
+    assert "missing unit" in blank["issues"]
+    assert not any("engineering units" in i for i in blank["issues"])

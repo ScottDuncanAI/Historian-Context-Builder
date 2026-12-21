@@ -7,6 +7,7 @@ import sqlite3
 from collections import Counter, defaultdict
 from pathlib import Path
 
+from . import browser
 from .export import load, records, tree
 from .reconcile import issues, name, split
 from .tables import dump, filehash, read
@@ -86,6 +87,11 @@ def audit(
             Counter((r["tag"], r["canonical_name"], r["status"]) for r in rows)
             == Counter((s["tag"], s["canonical_name"], s["status"]) for s in ss),
             file + " mismatch",
+        )
+    if "tag_hierarchy.html" in manifest["outputs"]:
+        require(
+            browser.extract(out / "tag_hierarchy.html") == browser.payload(ss),
+            "tag_hierarchy mismatch",
         )
     loops = defaultdict(list)
     classes = defaultdict(set)

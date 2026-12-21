@@ -129,7 +129,9 @@ ENG_UNITS = {
 
 def issues(s):
     out = []
-    if norm(s["unit"]) in ENG_UNITS:
+    unit = norm(s["unit"])
+    # "%" normalises to an empty string, so check it separately from a blank unit.
+    if (unit and unit in ENG_UNITS) or str(s["unit"]).strip() == "%":
         out.append("unit looks like engineering units. Map that column to units")
     for k in ["asset", "property", "description", "role", "unit"]:
         if empty(s[k]) or (k == "description" and norm(s[k]) == norm(s["tag"])):

@@ -22,7 +22,7 @@ package-dir = {"" = "skills/historian-context-builder/scripts"}
 packages = ["hcb"]
 
 [tool.setuptools.package-data]
-hcb = ["*.json"]
+hcb = ["*.json", "*.html"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

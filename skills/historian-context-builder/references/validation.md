@@ -9,7 +9,7 @@ Run `python "<skill>/scripts/context.py" validate work/v2 tags.csv` with the sam
 
 ## Data contract
 
-model/signals.jsonl has one JSON object per input row. signal_id is a truncated SHA-256 of source plus point ID or exact tag. Each record carries raw input, evidence rows, field changes [field, before, after, reason], conflicts, warnings, issues, status and a fingerprint tying decisions to the inputs. Status is proposed, review, approved, rejected or excluded. strength describes provenance, never a probability. assets.json groups IDs by path. relationships.json contains directed source/type/target edges. signal: prefixes signal IDs. Drawing edges keep their original attributes. Distinguish proposed links from approved links.
+model/signals.jsonl has one JSON object per input row. signal_id is a truncated SHA-256 of source plus point ID or exact tag. Each record carries raw input, evidence rows, field changes [field, before, after, reason], conflicts, warnings, issues, status and a fingerprint tying decisions to the inputs. Status is proposed, review, approved, rejected or excluded. strength describes provenance, never a probability. assets.json groups IDs by path. relationships.json contains directed source/type/target edges. signal: prefixes signal IDs. Drawing edges keep their original attributes. Distinguish proposed links from approved links. tag_hierarchy.html embeds the same records and a tree built only from their site, area, unit, asset and loop fields. The checker compares it with signals.jsonl.
 
 ## Read-only lookup
 
