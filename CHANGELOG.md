@@ -2,7 +2,8 @@
 
 ## Unreleased
 
-- Added `tag_hierarchy.html`, an offline tag browser with an equipment tree, loop grouping, search, a role filter and tag details with evidence. The checker confirms it matches the signal records.
+- Added `tag_hierarchy.html`, an offline tag browser that clicks from site, area, unit and equipment to process variable and tag, with search, a role filter and tag details with evidence. The checker confirms it matches the signal records.
+- Added Pine Hollow Plant, a made-up example that organises 500 bare tags from an instrument index.
 - Added a small tag-browser example with repeated equipment names and missing hierarchy fields.
 - Fixed a blank process unit being reported as holding engineering units.
 

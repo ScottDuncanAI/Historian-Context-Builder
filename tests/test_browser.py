@@ -12,6 +12,11 @@ from hcb.validate import audit
 CASE = Path(__file__).resolve().parents[1] / "examples/historianrca"
 TAGS = CASE / "tags.csv"
 OPTS = {"evidence": CASE / "evidence.csv", "policy": CASE / "policy.json"}
+HOLLOW = CASE.parent / "pine-hollow"
+PINE = {
+    "evidence": HOLLOW / "instrument_index.csv",
+    "policy": HOLLOW / "policy.json",
+}
 ROW = {
     "tag": "PT-9",
     "source": "H1",
@@ -66,30 +71,46 @@ def test_every_signal_once(rca):
             for i in g["signals"]:
                 s = ss[i]
                 assert path == (s["site"], s["area"], s["unit"], s["asset"])
-                assert g["loop"] == s["loop"]
-                assert g["source"] == (s["source"] if s["loop"] else "")
+                assert g["label"] == browser.variable(s)
 
 
-def test_real_loop_matches_catalogue(rca):
+def test_variables_hold_the_tags(rca):
     ss = records(rca)
     page = browser.extract(rca / "tag_hierarchy.html")
-    eq = dict(walk(page["tree"]))[("DEMO", "SIM", "TK-101", "E-101")]
-    loops = {
-        g["label"]: [(ss[i]["role"], ss[i]["tag"]) for i in g["signals"]]
-        for g in eq["groups"]
-    }
-    assert loops["FIC-201"] == [
-        ("PV", "FIC-201.PV"),
-        ("SP", "FIC-201.SP"),
-        ("MODE", "FIC-201.MODE"),
+    eqs = dict(walk(page["tree"]))
+
+    def groups(asset):
+        eq = eqs[("DEMO", "SIM", "TK-101", asset)]
+        return {g["label"]: [ss[i]["tag"] for i in g["signals"]] for g in eq["groups"]}
+
+    # Loop members stay together in PV, SP, OP order.
+    assert groups("E-101")["Flow"] == ["FIC-201.PV", "FIC-201.SP", "FIC-201.MODE"]
+    assert groups("TK-101")["Temperature"][:4] == [
+        "TIC-101.PV",
+        "TIC-101.SP",
+        "TIC-101.OP",
+        "TIC-101.MODE",
     ]
-    assert "No loop recorded" in loops
-    # The controller output is recorded against the valve, and stays there.
-    tv = dict(walk(page["tree"]))[("DEMO", "SIM", "TK-101", "TV-101")]
-    assert {g["label"]: [ss[i]["tag"] for i in g["signals"]] for g in tv["groups"]} == {
-        "FIC-201": ["FIC-201.OP"],
-        "No loop recorded": ["TV-101.POS"],
-    }
+    # Valve demand and measured travel sit side by side on the valve.
+    assert groups("TV-101") == {"Position": ["FIC-201.OP", "TV-101.POS"]}
+
+
+@pytest.mark.parametrize(
+    "prop,expected",
+    [
+        ("jacket_inlet_temperature", "Temperature"),
+        ("steam_mass_flow", "Flow"),
+        ("ph", "Quality"),
+        ("effective_UA", "Other"),
+        ("TBD", "Variable not recorded"),
+        ("", "Variable not recorded"),
+        # Whole words only, and the last match wins.
+        ("overflow_count", "Other"),
+        ("flow_valve_position", "Position"),
+    ],
+)
+def test_variable_from_property_words(prop, expected):
+    assert browser.variable({"property": prop}) == expected
 
 
 def test_checker_catches_edited_page(rca, tmp_path):
@@ -130,7 +151,7 @@ def test_missing_hierarchy_and_loop():
     }
     assert sorted(found) == ["A", "B", "C", "D", "E"]
     assert (
-        found["A"][0] == ("S", "A", "U1", "P-101") and found["A"][1]["label"] == "PIC-1"
+        found["A"][0] == ("S", "A", "U1", "P-101") and found["A"][1]["label"] == "Pressure"
     )
     assert found["B"][0] == ("Unassigned", "S", "A", "Unit not recorded", "P-101")
     assert found["C"][0] == (
@@ -140,7 +161,6 @@ def test_missing_hierarchy_and_loop():
         "U1",
         "Equipment not recorded (TBD)",
     )
-    assert found["C"][1]["label"] == "PIC-1"
     assert found["D"][0] == (
         "Unassigned",
         "Site not recorded",
@@ -149,7 +169,6 @@ def test_missing_hierarchy_and_loop():
         "Equipment not recorded",
     )
     # A placeholder loop is not treated as a loop; the original value is kept.
-    assert found["E"][1]["label"] == "No loop recorded" and found["E"][1]["unrecorded"]
     e = page["signals"][[s["tag"] for s in ss].index("E")]
     assert e["loop"] == "TBD" and e["unrecorded"] == ["loop"]
     assert page["signals"][[s["tag"] for s in ss].index("D")]["unrecorded"] == [
@@ -185,11 +204,8 @@ def test_repeated_equipment_and_loops_across_units():
         for p, eq in eqs
     }
     assert tags == {
-        "U1": {"FIC-1": ["U1.FIC-1.PV", "U1.FIC-1.SP"]},
-        "U2": {
-            "FIC-1": ["U2.FIC-1.PV", "U2.FIC-1.OP"],
-            "No loop recorded": ["U2.TI-5"],
-        },
+        "U1": {"Pressure": ["U1.FIC-1.PV", "U1.FIC-1.SP"]},
+        "U2": {"Pressure": ["U2.FIC-1.PV", "U2.FIC-1.OP", "U2.TI-5"]},
     }
 
 
@@ -224,7 +240,7 @@ def test_counts_cover_build_outputs(rca):
 
 @pytest.mark.parametrize(
     "example,opts",
-    [("historianrca", OPTS), ("tag-browser", {})],
+    [("historianrca", OPTS), ("tag-browser", {}), ("pine-hollow", PINE)],
 )
 def test_committed_examples_are_current(tmp_path, example, opts):
     """The pages in examples/*/results must match a fresh build. Rebuild them if this fails."""
@@ -233,3 +249,16 @@ def test_committed_examples_are_current(tmp_path, example, opts):
     build(folder / "tags.csv", out, **opts)
     fresh = (out / "tag_hierarchy.html").read_text(encoding="utf-8")
     assert (folder / "results/tag_hierarchy.html").read_text(encoding="utf-8") == fresh
+
+
+def test_pine_hollow_places_every_bare_tag(tmp_path):
+    """500 tags with no descriptions or equipment, organised from the instrument index."""
+    head = (HOLLOW / "tags.csv").read_text(encoding="utf-8").splitlines()[0]
+    assert head == "tag,units"
+    out = tmp_path / "out"
+    build(HOLLOW / "tags.csv", out, **PINE)
+    page = browser.extract(out / "tag_hierarchy.html")
+    assert page["total"] == 500 and page["status"] == {"proposed": 500}
+    assert [n["label"] for n in page["tree"]] == ["Pine Hollow Plant"]
+    assert len(page["tree"][0]["children"]) == 8
+    assert all(s["description"] and s["asset"] for s in page["signals"])

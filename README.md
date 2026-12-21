@@ -83,11 +83,13 @@ work/v2/
 
 **tag_hierarchy.html** is a tag browser for process engineers. Double-click it. It opens in any modern browser with no server, internet connection or installation, so it can be copied to a plant laptop or emailed as one file.
 
-- **Browse.** Expand Site › Area › Unit › Equipment in the tree. Selecting an equipment item shows all its signals, grouped by recorded control loop, with PV, SP, OP, feedback and mode side by side. Signals with no recorded loop have their own group. Points missing a site, area, unit or equipment sit under **Unassigned**.
+- **Browse.** Click down the tree: Site › Area › Unit › Equipment › Process variable › Tag. Equipment shows its class and every tag shows its description. Loop tags stay together, with PV, SP, OP, feedback and mode side by side. Points missing a site, area, unit or equipment sit under **Unassigned**.
 - **Find.** Search by original historian tag, proposed name, equipment, loop or description across the whole catalogue, even in collapsed branches. Selecting a result opens its place in the tree. Filter by signal role.
 - **Inspect.** Selecting a tag shows its source historian, proposed name, description, property, units, role, loop, equipment path, review status and the evidence behind each field change. Proposed and disputed mappings are labelled differently from approved ones.
 
-The page is read-only. It is generated from the same signal records as the workbooks and the checker confirms it matches them. Try the prebuilt pages for [HistorianRCA](examples/historianrca/results/tag_hierarchy.html) and a [small boiler-house example](examples/tag-browser/README.md) with repeated equipment names and missing fields. On GitHub, download the file and open it locally to use it.
+The levels follow the site, area, unit and equipment order used in ISA-95 and ISA-88 equipment models. Process variables come last because a temperature describes a piece of equipment. The variable is a display group read from the recorded property, such as `jacket_inlet_temperature` under **Temperature**. The control loop stays on every tag, with links to other equipment in the same loop.
+
+The page is read-only. It is generated from the same signal records as the workbooks and the checker confirms it matches them. Try the prebuilt pages for [Pine Hollow Plant](examples/pine-hollow/README.md), a made-up plant with 500 tags, [HistorianRCA](examples/historianrca/results/tag_hierarchy.html) and a [small boiler-house example](examples/tag-browser/README.md) with repeated equipment names and missing fields. On GitHub, download the file and open it locally to use it.
 
 ## Tested on HistorianRCA
 
@@ -118,6 +120,7 @@ skills/historian-context-builder/
   references/                 mapping and validation guides
   scripts/                    import, reconciliation, export, validation and search
 examples/historianrca/        simulated point list and engineering evidence
+examples/pine-hollow/         made-up plant with 500 bare tags and an instrument index
 examples/tag-browser/         small tag list for trying tag_hierarchy.html
 docs/                         diagram and drawing script
 tests/                        plant, data quality and tag browser tests

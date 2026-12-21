@@ -1,15 +1,16 @@
 """Write tag_hierarchy.html: an offline, read-only browser over the reconciled signals.
 
 The page is built from the same signal records as the workbooks and model/signals.jsonl.
-It groups records by the fields they already carry (site, area, unit, asset, loop) and
-never infers a relationship or changes a mapping. Data, styles and script are embedded.
+It groups records by the fields they already carry (site, area, unit, asset, property) and
+never infers a relationship or changes a mapping. The process variable is a display group
+read from words in the recorded property. The property itself is kept on every tag. Data, styles and script are embedded.
 """
 
 import html
 import json
 from pathlib import Path
 
-from .reconcile import ROLES, empty
+from .reconcile import ROLES, empty, norm
 
 LEVELS = ["site", "area", "unit", "asset"]
 LEVEL_NAMES = {"site": "Site", "area": "Area", "unit": "Unit", "asset": "Equipment"}
@@ -19,6 +20,21 @@ ROLE_ORDER = ["PV", "SP", "OP", "FB", "CMD", "MODE", "IND", "STATUS"] + [
     if r not in ("PV", "SP", "OP", "FB", "CMD", "MODE", "IND", "STATUS")
 ]
 UNASSIGNED = "Unassigned"
+# Display groups under equipment, in reading order, with the property words that select them.
+VARIABLES = [
+    ("Temperature", {"temperature"}),
+    ("Pressure", {"pressure", "vacuum"}),
+    ("Flow", {"flow"}),
+    ("Level", {"level"}),
+    ("Position", {"position", "travel"}),
+    ("Speed", {"speed"}),
+    ("Composition", {"purity", "composition", "concentration", "moisture", "oxygen"}),
+    ("Quality", {"ph", "conductivity", "density", "viscosity", "turbidity"}),
+    ("Electrical", {"current", "voltage"}),
+    ("Energy", {"energy", "duty", "power"}),
+]
+OTHER = "Other"
+NO_VARIABLE = "Variable not recorded"
 KEYS = [
     "signal_id",
     "source",
@@ -71,13 +87,24 @@ def label(k, v):
     return f"{text} ({v})" if v.strip() else text
 
 
+def variable(s):
+    """Process variable group for a signal. The last matching property word wins."""
+    if empty(s.get("property", "")):
+        return NO_VARIABLE
+    for word in reversed(norm(s["property"]).split("_")):
+        for text, words in VARIABLES:
+            if word in words:
+                return text
+    return OTHER
+
+
 def _order(key):
     value, missing = key
     return (missing, value.casefold(), value)
 
 
 def tree(signals):
-    """Site, area, unit and equipment branches, then loop groups, from recorded fields only.
+    """Site, area, unit and equipment branches, then process variables holding the tags.
 
     A signal with any blank or placeholder level goes under one top-level Unassigned branch,
     nested by the levels it does carry. Every signal appears in exactly one group.
@@ -88,13 +115,9 @@ def tree(signals):
         node = roots[any(k in gaps for k in LEVELS)]
         for k in LEVELS:
             node = node.setdefault((s[k], k in gaps), {})
-        if "loop" in gaps:
-            key = ("", "", True)
-        else:
-            key = (s["source"], s["loop"], False)
-        node.setdefault(key, []).append(i)
+        node.setdefault(variable(s), []).append(i)
     rank = {r: n for n, r in enumerate(ROLE_ORDER)}
-    sources = {s["source"] for s in signals}
+    names = [text for text, _ in VARIABLES] + [OTHER, NO_VARIABLE]
     counter = iter(range(1, 10**9))
 
     def branch(children, depth, path):
@@ -118,33 +141,29 @@ def tree(signals):
             out.append(item)
         return out
 
+    def member(i):
+        # Loop members stay together in PV, SP, OP order. Tags without a loop follow.
+        s = signals[i]
+        loose = empty(s.get("loop", ""))
+        return (
+            loose,
+            "" if loose else s["loop"].casefold(),
+            s["source"],
+            rank.get(s["role"], len(rank)) if not loose else 0,
+            s["tag"],
+        )
+
     def groups(found):
-        out = []
-        for key in sorted(found, key=lambda g: (g[2], g[1].casefold(), g[1], g[0])):
-            source, loop, missing = key
-            members = sorted(
-                found[key],
-                key=lambda i: (
-                    rank.get(signals[i]["role"], len(rank)),
-                    signals[i]["role"],
-                    signals[i]["tag"],
-                ),
-            )
-            text = "No loop recorded" if missing else loop
-            if not missing and len(sources) > 1:
-                text += f" ({source})"
-            out.append(
-                {
-                    "id": f"n{next(counter)}",
-                    "level": "loop",
-                    "label": text,
-                    "loop": "" if missing else loop,
-                    "source": source,
-                    "unrecorded": missing,
-                    "signals": members,
-                }
-            )
-        return out
+        return [
+            {
+                "id": f"n{next(counter)}",
+                "level": "variable",
+                "label": text,
+                "unrecorded": text == NO_VARIABLE,
+                "signals": sorted(found[text], key=member),
+            }
+            for text in sorted(found, key=names.index)
+        ]
 
     nodes = branch(roots[False], 0, [])
     if roots[True]:

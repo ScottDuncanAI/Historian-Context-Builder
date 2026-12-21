@@ -14,6 +14,6 @@ hcb resolve work/demo "cooling water skid flow" --role PV
 hcb serve work/demo
 ```
 
-Open `work/demo/tag_hierarchy.html` to click through the plant. A prebuilt copy is in [results/tag_hierarchy.html](results/tag_hierarchy.html). Try **TK-101 › E-101 › FIC-201** for the steam flow loop, then search for `TV-101.POS` to find the measured valve travel.
+Open `work/demo/tag_hierarchy.html` to click through the plant. A prebuilt copy is in [results/tag_hierarchy.html](results/tag_hierarchy.html). Try **TK-101 › E-101 › Flow** for the steam flow loop, then **TK-101 › TV-101 › Position** to compare the valve demand with the measured travel.
 
 The last command waits for a Model Context Protocol (MCP) client over standard input and output. Configure your client to launch that command with absolute paths. Use Ctrl+C to exit a manual session. The server exposes nine read-only tools. See [the tool guide](../../skills/historian-context-builder/references/validation.md).

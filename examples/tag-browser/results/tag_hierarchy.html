@@ -13,7 +13,7 @@ header{background:#183654;color:#fff;padding:10px 18px}
 header h1{font-size:20px;margin:0}
 header p{margin:2px 0 0;font-size:14px}
 header .warn{color:#ffe2a8}
-.layout{flex:1;min-height:0;display:grid;grid-template-columns:minmax(260px,22%) minmax(0,1fr) minmax(320px,30%)}
+.layout{flex:1;min-height:0;display:grid;grid-template-columns:minmax(330px,30%) minmax(0,1fr) minmax(300px,27%)}
 .layout>*{min-height:0;overflow:auto}
 .side{background:#fff;border-right:1px solid #c9d3dd;padding:12px}
 main{padding:14px 18px}
@@ -64,7 +64,9 @@ tr.sig td:first-child{border-left:4px solid transparent}
 tr.sig.cur{background:#fff7d1}
 td.pname{font-size:12px;overflow-wrap:anywhere;min-width:12ch}
 .tablewrap{overflow-x:auto}
-.ti.noloop>.row>.lbl{color:#5a6b7c;font-style:italic}
+.ti.novar>.row>.lbl{color:#8a3b00;font-style:italic}
+.ti.tag>.row>.lbl{color:#0b4f9c;font-weight:700;font-size:13px;white-space:nowrap}
+.sub{color:#5a6b7c;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .tagbtn{white-space:nowrap;background:none;border:0;padding:0;color:#0b4f9c;text-decoration:underline;font-weight:700;text-align:left}
 .linkbtn{background:none;border:0;padding:0;color:#0b4f9c;text-decoration:underline}
 .badge{display:inline-block;font-size:12px;font-weight:700;padding:1px 7px;border-radius:4px;white-space:nowrap}
@@ -104,7 +106,7 @@ details summary{cursor:pointer;font-weight:600;margin-top:10px}
 <nav class="side" aria-label="Plant hierarchy and search">
 <div role="search">
 <label for="q">Search the whole catalogue</label>
-<input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Historian tag, proposed name, equipment, loop or description" aria-describedby="q-help">
+<input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Tag, equipment, loop or description" aria-describedby="q-help">
 <div id="q-help" class="muted" style="font-size:12px;margin-top:2px">Matches every signal, including collapsed branches. Press Escape to clear.</div>
 <label for="role">Signal role</label>
 <select id="role"><option value="">All roles</option></select>
@@ -113,7 +115,7 @@ details summary{cursor:pointer;font-weight:600;margin-top:10px}
 <p id="result-count" role="status" aria-live="polite"></p>
 <ul id="result-list" aria-label="Search results"></ul>
 </div>
-<div class="tree-head"><h2 id="tree-label">Site / Area / Unit / Equipment</h2>
+<div class="tree-head"><h2 id="tree-label">Plant hierarchy</h2>
 <button type="button" class="small" id="expand-all">Expand all</button>
 <button type="button" class="small" id="collapse-all">Collapse all</button></div>
 <ul class="tree" id="tree" role="tree" aria-labelledby="tree-label"></ul>
@@ -121,7 +123,7 @@ details summary{cursor:pointer;font-weight:600;margin-top:10px}
 <main id="view" tabindex="-1" aria-label="Signals"></main>
 <aside id="detail" tabindex="-1" aria-label="Tag details"></aside>
 </div>
-<script type="application/json" id="catalogue-data">{"title":"Tag hierarchy","total":14,"status":{"proposed":9,"review":5},"sources":["local"],"roles":{"PV":"process value","SP":"setpoint","OP":"controller output","CMD":"command","FB":"feedback","IND":"indication","MODE":"controller mode","STATUS":"operating status","ALM":"alarm","TRIP":"trip","CALC":"calculation","TOTAL":"total","QUAL":"quality"},"role_order":["PV","SP","OP","FB","CMD","MODE","IND","STATUS","ALM","TRIP","CALC","TOTAL","QUAL"],"signals":[{"signal_id":"0143835b573ca356a59efc32","source":"local","tag":"B1.FIC-100.PV","point_id":"","canonical_name":"RIVERSIDE.UTILITIES.BOILER_1.P_101.FEEDWATER_FLOW.PV","status":"proposed","strength":"single source","site":"Riverside","area":"Utilities","unit":"Boiler 1","asset":"P-101","asset_class":"Pump","property":"feedwater_flow","role":"PV","units":"m3/h","description":"Boiler 1 feedwater flow","engineering":"Boiler 1 feedwater flow. Associated asset P-101. Process value in m3/h.","instrument":"","loop":"FIC-100","location":"","aliases":"","formula":"","inputs":"","range_lo":"","range_hi":"","states":"","material":"","issues":[],"conflicts":[],"warnings":[],"changes":[],"evidence":[],"drawing_taps":[],"review":{},"raw":{"tag":"B1.FIC-100.PV","description":"Boiler 1 feedwater flow","units":"m3/h","role":"PV","loop":"FIC-100","site":"Riverside","area":"Utilities","unit":"Boiler 1","asset":"P-101","property":"feedwater_flow","asset_class":"Pump"},"unrecorded":[]},{"signal_id":"f9a262f0158cfb625c78dc33","source":"local","tag":"B1.FIC-100.SP","point_id":"","canonical_name":"RIVERSIDE.UTILITIES.BOILER_1.P_101.FEEDWATER_FLOW.SP","status":"proposed","strength":"single source","site":"Riverside","area":"Utilities","unit":"Boiler 1","asset":"P-101","asset_class":"Pump","property":"feedwater_flow","role":"SP","units":"m3/h","description":"Boiler 1 feedwater flow setpoint","engineering":"Boiler 1 feedwater flow setpoint. Associated asset P-101. Setpoint in m3/h.","instrument":"","loop":"FIC-100","location":"","aliases":"","formula":"","inputs":"","range_lo":"","range_hi":"","states":"","material":"","issues":[],"conflicts":[],"warnings":[],"changes":[],"evidence":[],"drawing_taps":[],"review":{},"raw":{"tag":"B1.FIC-100.SP","description":"Boiler 1 feedwater flow setpoint","units":"m3/h","role":"SP","loop":"FIC-100","site":"Riverside","area":"Utilities","unit":"Boiler 1","asset":"P-101","property":"feedwater_flow","asset_class":"Pump"},"unrecorded":[]},{"signal_id":"390c44851b0ce4084737e4cf","source":"local","tag":"B1.FIC-100.OP","point_id":"","canonical_name":"RIVERSIDE.UTILITIES.BOILER_1.P_101.FEEDWATER_FLOW.OP","status":"proposed","strength":"single source","site":"Riverside","area":"Utilities","unit":"Boiler 1","asset":"P-101","asset_class":"Pump","property":"feedwater_flow","role":"OP","units":"%","description":"Boiler 1 feedwater flow controller output","engineering":"Boiler 1 feedwater flow controller output. Associated asset P-101. Controller output in %.","instrument":"","loop":"FIC-100","location":"","aliases":"","formula":"","inputs":"","range_lo":"","range_hi":"","states":"","material":"","issues":[],"conflicts":[],"warnings":[],"changes":[],"evidence":[],"drawing_taps":[],"review":{},"raw":{"tag":"B1.FIC-100.OP","description":"Boiler 1 feedwater flow controller output","units":"%","role":"OP","loop":"FIC-100","site":"Riverside","area":"Utilities","unit":"Boiler 1","asset":"P-101","property":"feedwater_flow","asset_class":"Pump"},"unrecorded":[]},{"signal_id":"f019fe15c5fc89a72aab4e6c","source":"local","tag":"B1.PI-110","point_id":"","canonical_name":"RIVERSIDE.UTILITIES.BOILER_1.P_101.DISCHARGE_PRESSURE.IND","status":"proposed","strength":"single source","site":"Riverside","area":"Utilities","unit":"Boiler 1","asset":"P-101","asset_class":"Pump","property":"discharge_pressure","role":"IND","units":"barg","description":"Boiler 1 feed pump discharge pressure","engineering":"Boiler 1 feed pump discharge pressure. Associated asset P-101. Indication in barg.","instrument":"","loop":"","location":"","aliases":"","formula":"","inputs":"","range_lo":"","range_hi":"","states":"","material":"","issues":[],"conflicts":[],"warnings":[],"changes":[],"evidence":[],"drawing_taps":[],"review":{},"raw":{"tag":"B1.PI-110","description":"Boiler 1 feed pump discharge pressure","units":"barg","role":"IND","loop":"","site":"Riverside","area":"Utilities","unit":"Boiler 1","asset":"P-101","property":"discharge_pressure","asset_class":"Pump"},"unrecorded":["loop"]},{"signal_id":"6f2f840d3ba980a8c107028a","source":"local","tag":"B1.FV-100.POS","point_id":"","canonical_name":"RIVERSIDE.UTILITIES.BOILER_1.FV_100.POSITION.FB","status":"proposed","strength":"single source","site":"Riverside","area":"Utilities","unit":"Boiler 1","asset":"FV-100","asset_class":"ControlValve","property":"position","role":"FB","units":"%","description":"Boiler 1 feed valve position feedback","engineering":"Boiler 1 feed valve position feedback. Associated asset FV-100. Feedback in %.","instrument":"","loop":"","location":"","aliases":"","formula":"","inputs":"","range_lo":"","range_hi":"","states":"","material":"","issues":[],"conflicts":[],"warnings":[],"changes":[],"evidence":[],"drawing_taps":[],"review":{},"raw":{"tag":"B1.FV-100.POS","description":"Boiler 1 feed valve position feedback","units":"%","role":"FB","loop":"","site":"Riverside","area":"Utilities","unit":"Boiler 1","asset":"FV-100","property":"position","asset_class":"ControlValve"},"unrecorded":["loop"]},{"signal_id":"3c11523ca285f1ca733cd1c7","source":"local","tag":"B2.FIC-100.PV","point_id":"","canonical_name":"RIVERSIDE.UTILITIES.BOILER_2.P_101.FEEDWATER_FLOW.PV","status":"proposed","strength":"single source","site":"Riverside","area":"Utilities","unit":"Boiler 2","asset":"P-101","asset_class":"Pump","property":"feedwater_flow","role":"PV","units":"m3/h","description":"Boiler 2 feedwater flow","engineering":"Boiler 2 feedwater flow. Associated asset P-101. Process value in m3/h.","instrument":"","loop":"FIC-100","location":"","aliases":"","formula":"","inputs":"","range_lo":"","range_hi":"","states":"","material":"","issues":[],"conflicts":[],"warnings":[],"changes":[],"evidence":[],"drawing_taps":[],"review":{},"raw":{"tag":"B2.FIC-100.PV","description":"Boiler 2 feedwater flow","units":"m3/h","role":"PV","loop":"FIC-100","site":"Riverside","area":"Utilities","unit":"Boiler 2","asset":"P-101","property":"feedwater_flow","asset_class":"Pump"},"unrecorded":[]},{"signal_id":"f43fa1e7f5e7fe7b694075d0","source":"local","tag":"B2.FIC-100.SP","point_id":"","canonical_name":"RIVERSIDE.UTILITIES.BOILER_2.P_101.FEEDWATER_FLOW.SP","status":"proposed","strength":"single source","site":"Riverside","area":"Utilities","unit":"Boiler 2","asset":"P-101","asset_class":"Pump","property":"feedwater_flow","role":"SP","units":"m3/h","description":"Boiler 2 feedwater flow setpoint","engineering":"Boiler 2 feedwater flow setpoint. Associated asset P-101. Setpoint in m3/h.","instrument":"","loop":"FIC-100","location":"","aliases":"","formula":"","inputs":"","range_lo":"","range_hi":"","states":"","material":"","issues":[],"conflicts":[],"warnings":[],"changes":[],"evidence":[],"drawing_taps":[],"review":{},"raw":{"tag":"B2.FIC-100.SP","description":"Boiler 2 feedwater flow setpoint","units":"m3/h","role":"SP","loop":"FIC-100","site":"Riverside","area":"Utilities","unit":"Boiler 2","asset":"P-101","property":"feedwater_flow","asset_class":"Pump"},"unrecorded":[]},{"signal_id":"a936daaefdfdc4092b2f073f","source":"local","tag":"B2.FIC-100.OP","point_id":"","canonical_name":"RIVERSIDE.UTILITIES.BOILER_2.P_101.FEEDWATER_FLOW.OP","status":"proposed","strength":"single source","site":"Riverside","area":"Utilities","unit":"Boiler 2","asset":"P-101","asset_class":"Pump","property":"feedwater_flow","role":"OP","units":"%","description":"Boiler 2 feedwater flow controller output","engineering":"Boiler 2 feedwater flow controller output. Associated asset P-101. Controller output in %.","instrument":"","loop":"FIC-100","location":"","aliases":"","formula":"","inputs":"","range_lo":"","range_hi":"","states":"","material":"","issues":[],"conflicts":[],"warnings":[],"changes":[],"evidence":[],"drawing_taps":[],"review":{},"raw":{"tag":"B2.FIC-100.OP","description":"Boiler 2 feedwater flow controller output","units":"%","role":"OP","loop":"FIC-100","site":"Riverside","area":"Utilities","unit":"Boiler 2","asset":"P-101","property":"feedwater_flow","asset_class":"Pump"},"unrecorded":[]},{"signal_id":"d1aca4aae73bca08061cf07c","source":"local","tag":"B2.FIC-100.MODE","point_id":"","canonical_name":"RIVERSIDE.UTILITIES.BOILER_2.P_101.FEEDWATER_FLOW.MODE","status":"review","strength":"disputed","site":"Riverside","area":"Utilities","unit":"Boiler 2","asset":"P-101","asset_class":"Pump","property":"feedwater_flow","role":"MODE","units":"-","description":"Boiler 2 feedwater flow controller mode","engineering":"Boiler 2 feedwater flow controller mode. Associated asset P-101. Controller mode.","instrument":"","loop":"FIC-100","location":"","aliases":"","formula":"","inputs":"","range_lo":"","range_hi":"","states":"","material":"","issues":["missing state labels"],"conflicts":[],"warnings":[],"changes":[],"evidence":[],"drawing_taps":[],"review":{},"raw":{"tag":"B2.FIC-100.MODE","description":"Boiler 2 feedwater flow controller mode","units":"-","role":"MODE","loop":"FIC-100","site":"Riverside","area":"Utilities","unit":"Boiler 2","asset":"P-101","property":"feedwater_flow","asset_class":"Pump"},"unrecorded":[]},{"signal_id":"aca8e66cb2159bf5df6cd73c","source":"local","tag":"B2.PI-110","point_id":"","canonical_name":"RIVERSIDE.UTILITIES.BOILER_2.P_101.DISCHARGE_PRESSURE.IND","status":"proposed","strength":"single source","site":"Riverside","area":"Utilities","unit":"Boiler 2","asset":"P-101","asset_class":"Pump","property":"discharge_pressure","role":"IND","units":"barg","description":"Boiler 2 feed pump discharge pressure","engineering":"Boiler 2 feed pump discharge pressure. Associated asset P-101. Indication in barg.","instrument":"","loop":"","location":"","aliases":"","formula":"","inputs":"","range_lo":"","range_hi":"","states":"","material":"","issues":[],"conflicts":[],"warnings":[],"changes":[],"evidence":[],"drawing_taps":[],"review":{},"raw":{"tag":"B2.PI-110","description":"Boiler 2 feed pump discharge pressure","units":"barg","role":"IND","loop":"","site":"Riverside","area":"Utilities","unit":"Boiler 2","asset":"P-101","property":"discharge_pressure","asset_class":"Pump"},"unrecorded":["loop"]},{"signal_id":"581e6c3ecd2b13687e129719","source":"local","tag":"B2.TI-901","point_id":"","canonical_name":"RIVERSIDE.UTILITIES.BOILER_2.TBD.TEMPERATURE.IND","status":"review","strength":"disputed","site":"Riverside","area":"Utilities","unit":"Boiler 2","asset":"TBD","asset_class":"","property":"temperature","role":"IND","units":"degC","description":"Boiler 2 economiser outlet temperature","engineering":"Boiler 2 economiser outlet temperature. Associated asset TBD. Indication in degC.","instrument":"","loop":"","location":"","aliases":"","formula":"","inputs":"","range_lo":"","range_hi":"","states":"","material":"","issues":["missing asset"],"conflicts":[],"warnings":[],"changes":[],"evidence":[],"drawing_taps":[],"review":{},"raw":{"tag":"B2.TI-901","description":"Boiler 2 economiser outlet temperature","units":"degC","role":"IND","loop":"","site":"Riverside","area":"Utilities","unit":"Boiler 2","asset":"TBD","property":"temperature","asset_class":""},"unrecorded":["asset","loop"]},{"signal_id":"f1db62728e85fc49d44d1d65","source":"local","tag":"PI-900","point_id":"","canonical_name":"RIVERSIDE.UTILITIES.UNKNOWN.STEAM_HEADER.PRESSURE.IND","status":"review","strength":"disputed","site":"Riverside","area":"Utilities","unit":"","asset":"Steam header","asset_class":"Header","property":"pressure","role":"IND","units":"barg","description":"Steam header pressure","engineering":"Steam header pressure. Associated asset Steam header. Indication in barg.","instrument":"","loop":"","location":"","aliases":"","formula":"","inputs":"","range_lo":"","range_hi":"","states":"","material":"","issues":["missing unit"],"conflicts":[],"warnings":[],"changes":[],"evidence":[],"drawing_taps":[],"review":{},"raw":{"tag":"PI-900","description":"Steam header pressure","units":"barg","role":"IND","loop":"","site":"Riverside","area":"Utilities","unit":"","asset":"Steam header","property":"pressure","asset_class":"Header"},"unrecorded":["unit","loop"]},{"signal_id":"857e20830b906d8d2c72e56b","source":"local","tag":"LI-17.AVG","point_id":"","canonical_name":"RIVERSIDE.UTILITIES.BOILER_1.D_17.LEVEL.CALC","status":"review","strength":"disputed","site":"Riverside","area":"Utilities","unit":"Boiler 1","asset":"D-17","asset_class":"Drum","property":"level","role":"CALC","units":"%","description":"Drum level average of \u003cLT-17A\u003e \u0026 \"LT-17B\"","engineering":"Drum level average of \u003cLT-17A\u003e \u0026 \"LT-17B\". Associated asset D-17. Calculation in %.","instrument":"","loop":"","location":"","aliases":"","formula":"","inputs":"","range_lo":"","range_hi":"","states":"","material":"","issues":["incomplete calculation lineage"],"conflicts":[],"warnings":[],"changes":[],"evidence":[],"drawing_taps":[],"review":{},"raw":{"tag":"LI-17.AVG","description":"Drum level average of \u003cLT-17A\u003e \u0026 \"LT-17B\"","units":"%","role":"CALC","loop":"","site":"Riverside","area":"Utilities","unit":"Boiler 1","asset":"D-17","property":"level","asset_class":"Drum"},"unrecorded":["loop"]},{"signal_id":"a2ea9714159ac5bf6cb7af65","source":"local","tag":"XX-0042","point_id":"","canonical_name":"UNKNOWN.UNKNOWN.UNKNOWN.UNKNOWN.SPARE_POINT.UNKNOWN","status":"review","strength":"disputed","site":"","area":"","unit":"","asset":"","asset_class":"","property":"spare_point","role":"","units":"","description":"Spare point","engineering":"Spare point. Unknown role.","instrument":"","loop":"","location":"","aliases":"","formula":"","inputs":"","range_lo":"","range_hi":"","states":"","material":"","issues":["missing asset","missing role","missing unit","unknown role","incomplete hierarchy"],"conflicts":[],"warnings":[],"changes":[["property","","spare_point","description candidate"]],"evidence":[],"drawing_taps":[],"review":{},"raw":{"tag":"XX-0042","description":"Spare point","units":"","role":"","loop":"","site":"","area":"","unit":"","asset":"","property":"","asset_class":""},"unrecorded":["site","area","unit","asset","loop"]}],"tree":[{"id":"n1","level":"site","label":"Riverside","value":"Riverside","unrecorded":false,"children":[{"id":"n2","level":"area","label":"Utilities","value":"Utilities","unrecorded":false,"children":[{"id":"n3","level":"unit","label":"Boiler 1","value":"Boiler 1","unrecorded":false,"children":[{"id":"n4","level":"equipment","label":"D-17","value":"D-17","unrecorded":false,"path":["Riverside","Utilities","Boiler 1","D-17"],"groups":[{"id":"n5","level":"loop","label":"No loop recorded","loop":"","source":"","unrecorded":true,"signals":[12]}]},{"id":"n6","level":"equipment","label":"FV-100","value":"FV-100","unrecorded":false,"path":["Riverside","Utilities","Boiler 1","FV-100"],"groups":[{"id":"n7","level":"loop","label":"No loop recorded","loop":"","source":"","unrecorded":true,"signals":[4]}]},{"id":"n8","level":"equipment","label":"P-101","value":"P-101","unrecorded":false,"path":["Riverside","Utilities","Boiler 1","P-101"],"groups":[{"id":"n9","level":"loop","label":"FIC-100","loop":"FIC-100","source":"local","unrecorded":false,"signals":[0,1,2]},{"id":"n10","level":"loop","label":"No loop recorded","loop":"","source":"","unrecorded":true,"signals":[3]}]}]},{"id":"n11","level":"unit","label":"Boiler 2","value":"Boiler 2","unrecorded":false,"children":[{"id":"n12","level":"equipment","label":"P-101","value":"P-101","unrecorded":false,"path":["Riverside","Utilities","Boiler 2","P-101"],"groups":[{"id":"n13","level":"loop","label":"FIC-100","loop":"FIC-100","source":"local","unrecorded":false,"signals":[5,6,7,8]},{"id":"n14","level":"loop","label":"No loop recorded","loop":"","source":"","unrecorded":true,"signals":[9]}]}]}]}]},{"id":"unassigned","level":"unassigned","label":"Unassigned","value":"","unrecorded":true,"children":[{"id":"n15","level":"site","label":"Riverside","value":"Riverside","unrecorded":false,"children":[{"id":"n16","level":"area","label":"Utilities","value":"Utilities","unrecorded":false,"children":[{"id":"n17","level":"unit","label":"Boiler 2","value":"Boiler 2","unrecorded":false,"children":[{"id":"n18","level":"equipment","label":"Equipment not recorded (TBD)","value":"TBD","unrecorded":true,"path":["Riverside","Utilities","Boiler 2","Equipment not recorded (TBD)"],"groups":[{"id":"n19","level":"loop","label":"No loop recorded","loop":"","source":"","unrecorded":true,"signals":[10]}]}]},{"id":"n20","level":"unit","label":"Unit not recorded","value":"","unrecorded":true,"children":[{"id":"n21","level":"equipment","label":"Steam header","value":"Steam header","unrecorded":false,"path":["Riverside","Utilities","Unit not recorded","Steam header"],"groups":[{"id":"n22","level":"loop","label":"No loop recorded","loop":"","source":"","unrecorded":true,"signals":[11]}]}]}]}]},{"id":"n23","level":"site","label":"Site not recorded","value":"","unrecorded":true,"children":[{"id":"n24","level":"area","label":"Area not recorded","value":"","unrecorded":true,"children":[{"id":"n25","level":"unit","label":"Unit not recorded","value":"","unrecorded":true,"children":[{"id":"n26","level":"equipment","label":"Equipment not recorded","value":"","unrecorded":true,"path":["Site not recorded","Area not recorded","Unit not recorded","Equipment not recorded"],"groups":[{"id":"n27","level":"loop","label":"No loop recorded","loop":"","source":"","unrecorded":true,"signals":[13]}]}]}]}]}]}]}</script>
+<script type="application/json" id="catalogue-data">{"title":"Tag hierarchy","total":14,"status":{"proposed":9,"review":5},"sources":["local"],"roles":{"PV":"process value","SP":"setpoint","OP":"controller output","CMD":"command","FB":"feedback","IND":"indication","MODE":"controller mode","STATUS":"operating status","ALM":"alarm","TRIP":"trip","CALC":"calculation","TOTAL":"total","QUAL":"quality"},"role_order":["PV","SP","OP","FB","CMD","MODE","IND","STATUS","ALM","TRIP","CALC","TOTAL","QUAL"],"signals":[{"signal_id":"0143835b573ca356a59efc32","source":"local","tag":"B1.FIC-100.PV","point_id":"","canonical_name":"RIVERSIDE.UTILITIES.BOILER_1.P_101.FEEDWATER_FLOW.PV","status":"proposed","strength":"single source","site":"Riverside","area":"Utilities","unit":"Boiler 1","asset":"P-101","asset_class":"Pump","property":"feedwater_flow","role":"PV","units":"m3/h","description":"Boiler 1 feedwater flow","engineering":"Boiler 1 feedwater flow. Associated asset P-101. Process value in m3/h.","instrument":"","loop":"FIC-100","location":"","aliases":"","formula":"","inputs":"","range_lo":"","range_hi":"","states":"","material":"","issues":[],"conflicts":[],"warnings":[],"changes":[],"evidence":[],"drawing_taps":[],"review":{},"raw":{"tag":"B1.FIC-100.PV","description":"Boiler 1 feedwater flow","units":"m3/h","role":"PV","loop":"FIC-100","site":"Riverside","area":"Utilities","unit":"Boiler 1","asset":"P-101","property":"feedwater_flow","asset_class":"Pump"},"unrecorded":[]},{"signal_id":"f9a262f0158cfb625c78dc33","source":"local","tag":"B1.FIC-100.SP","point_id":"","canonical_name":"RIVERSIDE.UTILITIES.BOILER_1.P_101.FEEDWATER_FLOW.SP","status":"proposed","strength":"single source","site":"Riverside","area":"Utilities","unit":"Boiler 1","asset":"P-101","asset_class":"Pump","property":"feedwater_flow","role":"SP","units":"m3/h","description":"Boiler 1 feedwater flow setpoint","engineering":"Boiler 1 feedwater flow setpoint. Associated asset P-101. Setpoint in m3/h.","instrument":"","loop":"FIC-100","location":"","aliases":"","formula":"","inputs":"","range_lo":"","range_hi":"","states":"","material":"","issues":[],"conflicts":[],"warnings":[],"changes":[],"evidence":[],"drawing_taps":[],"review":{},"raw":{"tag":"B1.FIC-100.SP","description":"Boiler 1 feedwater flow setpoint","units":"m3/h","role":"SP","loop":"FIC-100","site":"Riverside","area":"Utilities","unit":"Boiler 1","asset":"P-101","property":"feedwater_flow","asset_class":"Pump"},"unrecorded":[]},{"signal_id":"390c44851b0ce4084737e4cf","source":"local","tag":"B1.FIC-100.OP","point_id":"","canonical_name":"RIVERSIDE.UTILITIES.BOILER_1.P_101.FEEDWATER_FLOW.OP","status":"proposed","strength":"single source","site":"Riverside","area":"Utilities","unit":"Boiler 1","asset":"P-101","asset_class":"Pump","property":"feedwater_flow","role":"OP","units":"%","description":"Boiler 1 feedwater flow controller output","engineering":"Boiler 1 feedwater flow controller output. Associated asset P-101. Controller output in %.","instrument":"","loop":"FIC-100","location":"","aliases":"","formula":"","inputs":"","range_lo":"","range_hi":"","states":"","material":"","issues":[],"conflicts":[],"warnings":[],"changes":[],"evidence":[],"drawing_taps":[],"review":{},"raw":{"tag":"B1.FIC-100.OP","description":"Boiler 1 feedwater flow controller output","units":"%","role":"OP","loop":"FIC-100","site":"Riverside","area":"Utilities","unit":"Boiler 1","asset":"P-101","property":"feedwater_flow","asset_class":"Pump"},"unrecorded":[]},{"signal_id":"f019fe15c5fc89a72aab4e6c","source":"local","tag":"B1.PI-110","point_id":"","canonical_name":"RIVERSIDE.UTILITIES.BOILER_1.P_101.DISCHARGE_PRESSURE.IND","status":"proposed","strength":"single source","site":"Riverside","area":"Utilities","unit":"Boiler 1","asset":"P-101","asset_class":"Pump","property":"discharge_pressure","role":"IND","units":"barg","description":"Boiler 1 feed pump discharge pressure","engineering":"Boiler 1 feed pump discharge pressure. Associated asset P-101. Indication in barg.","instrument":"","loop":"","location":"","aliases":"","formula":"","inputs":"","range_lo":"","range_hi":"","states":"","material":"","issues":[],"conflicts":[],"warnings":[],"changes":[],"evidence":[],"drawing_taps":[],"review":{},"raw":{"tag":"B1.PI-110","description":"Boiler 1 feed pump discharge pressure","units":"barg","role":"IND","loop":"","site":"Riverside","area":"Utilities","unit":"Boiler 1","asset":"P-101","property":"discharge_pressure","asset_class":"Pump"},"unrecorded":["loop"]},{"signal_id":"6f2f840d3ba980a8c107028a","source":"local","tag":"B1.FV-100.POS","point_id":"","canonical_name":"RIVERSIDE.UTILITIES.BOILER_1.FV_100.POSITION.FB","status":"proposed","strength":"single source","site":"Riverside","area":"Utilities","unit":"Boiler 1","asset":"FV-100","asset_class":"ControlValve","property":"position","role":"FB","units":"%","description":"Boiler 1 feed valve position feedback","engineering":"Boiler 1 feed valve position feedback. Associated asset FV-100. Feedback in %.","instrument":"","loop":"","location":"","aliases":"","formula":"","inputs":"","range_lo":"","range_hi":"","states":"","material":"","issues":[],"conflicts":[],"warnings":[],"changes":[],"evidence":[],"drawing_taps":[],"review":{},"raw":{"tag":"B1.FV-100.POS","description":"Boiler 1 feed valve position feedback","units":"%","role":"FB","loop":"","site":"Riverside","area":"Utilities","unit":"Boiler 1","asset":"FV-100","property":"position","asset_class":"ControlValve"},"unrecorded":["loop"]},{"signal_id":"3c11523ca285f1ca733cd1c7","source":"local","tag":"B2.FIC-100.PV","point_id":"","canonical_name":"RIVERSIDE.UTILITIES.BOILER_2.P_101.FEEDWATER_FLOW.PV","status":"proposed","strength":"single source","site":"Riverside","area":"Utilities","unit":"Boiler 2","asset":"P-101","asset_class":"Pump","property":"feedwater_flow","role":"PV","units":"m3/h","description":"Boiler 2 feedwater flow","engineering":"Boiler 2 feedwater flow. Associated asset P-101. Process value in m3/h.","instrument":"","loop":"FIC-100","location":"","aliases":"","formula":"","inputs":"","range_lo":"","range_hi":"","states":"","material":"","issues":[],"conflicts":[],"warnings":[],"changes":[],"evidence":[],"drawing_taps":[],"review":{},"raw":{"tag":"B2.FIC-100.PV","description":"Boiler 2 feedwater flow","units":"m3/h","role":"PV","loop":"FIC-100","site":"Riverside","area":"Utilities","unit":"Boiler 2","asset":"P-101","property":"feedwater_flow","asset_class":"Pump"},"unrecorded":[]},{"signal_id":"f43fa1e7f5e7fe7b694075d0","source":"local","tag":"B2.FIC-100.SP","point_id":"","canonical_name":"RIVERSIDE.UTILITIES.BOILER_2.P_101.FEEDWATER_FLOW.SP","status":"proposed","strength":"single source","site":"Riverside","area":"Utilities","unit":"Boiler 2","asset":"P-101","asset_class":"Pump","property":"feedwater_flow","role":"SP","units":"m3/h","description":"Boiler 2 feedwater flow setpoint","engineering":"Boiler 2 feedwater flow setpoint. Associated asset P-101. Setpoint in m3/h.","instrument":"","loop":"FIC-100","location":"","aliases":"","formula":"","inputs":"","range_lo":"","range_hi":"","states":"","material":"","issues":[],"conflicts":[],"warnings":[],"changes":[],"evidence":[],"drawing_taps":[],"review":{},"raw":{"tag":"B2.FIC-100.SP","description":"Boiler 2 feedwater flow setpoint","units":"m3/h","role":"SP","loop":"FIC-100","site":"Riverside","area":"Utilities","unit":"Boiler 2","asset":"P-101","property":"feedwater_flow","asset_class":"Pump"},"unrecorded":[]},{"signal_id":"a936daaefdfdc4092b2f073f","source":"local","tag":"B2.FIC-100.OP","point_id":"","canonical_name":"RIVERSIDE.UTILITIES.BOILER_2.P_101.FEEDWATER_FLOW.OP","status":"proposed","strength":"single source","site":"Riverside","area":"Utilities","unit":"Boiler 2","asset":"P-101","asset_class":"Pump","property":"feedwater_flow","role":"OP","units":"%","description":"Boiler 2 feedwater flow controller output","engineering":"Boiler 2 feedwater flow controller output. Associated asset P-101. Controller output in %.","instrument":"","loop":"FIC-100","location":"","aliases":"","formula":"","inputs":"","range_lo":"","range_hi":"","states":"","material":"","issues":[],"conflicts":[],"warnings":[],"changes":[],"evidence":[],"drawing_taps":[],"review":{},"raw":{"tag":"B2.FIC-100.OP","description":"Boiler 2 feedwater flow controller output","units":"%","role":"OP","loop":"FIC-100","site":"Riverside","area":"Utilities","unit":"Boiler 2","asset":"P-101","property":"feedwater_flow","asset_class":"Pump"},"unrecorded":[]},{"signal_id":"d1aca4aae73bca08061cf07c","source":"local","tag":"B2.FIC-100.MODE","point_id":"","canonical_name":"RIVERSIDE.UTILITIES.BOILER_2.P_101.FEEDWATER_FLOW.MODE","status":"review","strength":"disputed","site":"Riverside","area":"Utilities","unit":"Boiler 2","asset":"P-101","asset_class":"Pump","property":"feedwater_flow","role":"MODE","units":"-","description":"Boiler 2 feedwater flow controller mode","engineering":"Boiler 2 feedwater flow controller mode. Associated asset P-101. Controller mode.","instrument":"","loop":"FIC-100","location":"","aliases":"","formula":"","inputs":"","range_lo":"","range_hi":"","states":"","material":"","issues":["missing state labels"],"conflicts":[],"warnings":[],"changes":[],"evidence":[],"drawing_taps":[],"review":{},"raw":{"tag":"B2.FIC-100.MODE","description":"Boiler 2 feedwater flow controller mode","units":"-","role":"MODE","loop":"FIC-100","site":"Riverside","area":"Utilities","unit":"Boiler 2","asset":"P-101","property":"feedwater_flow","asset_class":"Pump"},"unrecorded":[]},{"signal_id":"aca8e66cb2159bf5df6cd73c","source":"local","tag":"B2.PI-110","point_id":"","canonical_name":"RIVERSIDE.UTILITIES.BOILER_2.P_101.DISCHARGE_PRESSURE.IND","status":"proposed","strength":"single source","site":"Riverside","area":"Utilities","unit":"Boiler 2","asset":"P-101","asset_class":"Pump","property":"discharge_pressure","role":"IND","units":"barg","description":"Boiler 2 feed pump discharge pressure","engineering":"Boiler 2 feed pump discharge pressure. Associated asset P-101. Indication in barg.","instrument":"","loop":"","location":"","aliases":"","formula":"","inputs":"","range_lo":"","range_hi":"","states":"","material":"","issues":[],"conflicts":[],"warnings":[],"changes":[],"evidence":[],"drawing_taps":[],"review":{},"raw":{"tag":"B2.PI-110","description":"Boiler 2 feed pump discharge pressure","units":"barg","role":"IND","loop":"","site":"Riverside","area":"Utilities","unit":"Boiler 2","asset":"P-101","property":"discharge_pressure","asset_class":"Pump"},"unrecorded":["loop"]},{"signal_id":"581e6c3ecd2b13687e129719","source":"local","tag":"B2.TI-901","point_id":"","canonical_name":"RIVERSIDE.UTILITIES.BOILER_2.TBD.TEMPERATURE.IND","status":"review","strength":"disputed","site":"Riverside","area":"Utilities","unit":"Boiler 2","asset":"TBD","asset_class":"","property":"temperature","role":"IND","units":"degC","description":"Boiler 2 economiser outlet temperature","engineering":"Boiler 2 economiser outlet temperature. Associated asset TBD. Indication in degC.","instrument":"","loop":"","location":"","aliases":"","formula":"","inputs":"","range_lo":"","range_hi":"","states":"","material":"","issues":["missing asset"],"conflicts":[],"warnings":[],"changes":[],"evidence":[],"drawing_taps":[],"review":{},"raw":{"tag":"B2.TI-901","description":"Boiler 2 economiser outlet temperature","units":"degC","role":"IND","loop":"","site":"Riverside","area":"Utilities","unit":"Boiler 2","asset":"TBD","property":"temperature","asset_class":""},"unrecorded":["asset","loop"]},{"signal_id":"f1db62728e85fc49d44d1d65","source":"local","tag":"PI-900","point_id":"","canonical_name":"RIVERSIDE.UTILITIES.UNKNOWN.STEAM_HEADER.PRESSURE.IND","status":"review","strength":"disputed","site":"Riverside","area":"Utilities","unit":"","asset":"Steam header","asset_class":"Header","property":"pressure","role":"IND","units":"barg","description":"Steam header pressure","engineering":"Steam header pressure. Associated asset Steam header. Indication in barg.","instrument":"","loop":"","location":"","aliases":"","formula":"","inputs":"","range_lo":"","range_hi":"","states":"","material":"","issues":["missing unit"],"conflicts":[],"warnings":[],"changes":[],"evidence":[],"drawing_taps":[],"review":{},"raw":{"tag":"PI-900","description":"Steam header pressure","units":"barg","role":"IND","loop":"","site":"Riverside","area":"Utilities","unit":"","asset":"Steam header","property":"pressure","asset_class":"Header"},"unrecorded":["unit","loop"]},{"signal_id":"857e20830b906d8d2c72e56b","source":"local","tag":"LI-17.AVG","point_id":"","canonical_name":"RIVERSIDE.UTILITIES.BOILER_1.D_17.LEVEL.CALC","status":"review","strength":"disputed","site":"Riverside","area":"Utilities","unit":"Boiler 1","asset":"D-17","asset_class":"Drum","property":"level","role":"CALC","units":"%","description":"Drum level average of \u003cLT-17A\u003e \u0026 \"LT-17B\"","engineering":"Drum level average of \u003cLT-17A\u003e \u0026 \"LT-17B\". Associated asset D-17. Calculation in %.","instrument":"","loop":"","location":"","aliases":"","formula":"","inputs":"","range_lo":"","range_hi":"","states":"","material":"","issues":["incomplete calculation lineage"],"conflicts":[],"warnings":[],"changes":[],"evidence":[],"drawing_taps":[],"review":{},"raw":{"tag":"LI-17.AVG","description":"Drum level average of \u003cLT-17A\u003e \u0026 \"LT-17B\"","units":"%","role":"CALC","loop":"","site":"Riverside","area":"Utilities","unit":"Boiler 1","asset":"D-17","property":"level","asset_class":"Drum"},"unrecorded":["loop"]},{"signal_id":"a2ea9714159ac5bf6cb7af65","source":"local","tag":"XX-0042","point_id":"","canonical_name":"UNKNOWN.UNKNOWN.UNKNOWN.UNKNOWN.SPARE_POINT.UNKNOWN","status":"review","strength":"disputed","site":"","area":"","unit":"","asset":"","asset_class":"","property":"spare_point","role":"","units":"","description":"Spare point","engineering":"Spare point. Unknown role.","instrument":"","loop":"","location":"","aliases":"","formula":"","inputs":"","range_lo":"","range_hi":"","states":"","material":"","issues":["missing asset","missing role","missing unit","unknown role","incomplete hierarchy"],"conflicts":[],"warnings":[],"changes":[["property","","spare_point","description candidate"]],"evidence":[],"drawing_taps":[],"review":{},"raw":{"tag":"XX-0042","description":"Spare point","units":"","role":"","loop":"","site":"","area":"","unit":"","asset":"","property":"","asset_class":""},"unrecorded":["site","area","unit","asset","loop"]}],"tree":[{"id":"n1","level":"site","label":"Riverside","value":"Riverside","unrecorded":false,"children":[{"id":"n2","level":"area","label":"Utilities","value":"Utilities","unrecorded":false,"children":[{"id":"n3","level":"unit","label":"Boiler 1","value":"Boiler 1","unrecorded":false,"children":[{"id":"n4","level":"equipment","label":"D-17","value":"D-17","unrecorded":false,"path":["Riverside","Utilities","Boiler 1","D-17"],"groups":[{"id":"n5","level":"variable","label":"Level","unrecorded":false,"signals":[12]}]},{"id":"n6","level":"equipment","label":"FV-100","value":"FV-100","unrecorded":false,"path":["Riverside","Utilities","Boiler 1","FV-100"],"groups":[{"id":"n7","level":"variable","label":"Position","unrecorded":false,"signals":[4]}]},{"id":"n8","level":"equipment","label":"P-101","value":"P-101","unrecorded":false,"path":["Riverside","Utilities","Boiler 1","P-101"],"groups":[{"id":"n9","level":"variable","label":"Pressure","unrecorded":false,"signals":[3]},{"id":"n10","level":"variable","label":"Flow","unrecorded":false,"signals":[0,1,2]}]}]},{"id":"n11","level":"unit","label":"Boiler 2","value":"Boiler 2","unrecorded":false,"children":[{"id":"n12","level":"equipment","label":"P-101","value":"P-101","unrecorded":false,"path":["Riverside","Utilities","Boiler 2","P-101"],"groups":[{"id":"n13","level":"variable","label":"Pressure","unrecorded":false,"signals":[9]},{"id":"n14","level":"variable","label":"Flow","unrecorded":false,"signals":[5,6,7,8]}]}]}]}]},{"id":"unassigned","level":"unassigned","label":"Unassigned","value":"","unrecorded":true,"children":[{"id":"n15","level":"site","label":"Riverside","value":"Riverside","unrecorded":false,"children":[{"id":"n16","level":"area","label":"Utilities","value":"Utilities","unrecorded":false,"children":[{"id":"n17","level":"unit","label":"Boiler 2","value":"Boiler 2","unrecorded":false,"children":[{"id":"n18","level":"equipment","label":"Equipment not recorded (TBD)","value":"TBD","unrecorded":true,"path":["Riverside","Utilities","Boiler 2","Equipment not recorded (TBD)"],"groups":[{"id":"n19","level":"variable","label":"Temperature","unrecorded":false,"signals":[10]}]}]},{"id":"n20","level":"unit","label":"Unit not recorded","value":"","unrecorded":true,"children":[{"id":"n21","level":"equipment","label":"Steam header","value":"Steam header","unrecorded":false,"path":["Riverside","Utilities","Unit not recorded","Steam header"],"groups":[{"id":"n22","level":"variable","label":"Pressure","unrecorded":false,"signals":[11]}]}]}]}]},{"id":"n23","level":"site","label":"Site not recorded","value":"","unrecorded":true,"children":[{"id":"n24","level":"area","label":"Area not recorded","value":"","unrecorded":true,"children":[{"id":"n25","level":"unit","label":"Unit not recorded","value":"","unrecorded":true,"children":[{"id":"n26","level":"equipment","label":"Equipment not recorded","value":"","unrecorded":true,"path":["Site not recorded","Area not recorded","Unit not recorded","Equipment not recorded"],"groups":[{"id":"n27","level":"variable","label":"Other","unrecorded":false,"signals":[13]}]}]}]}]}]}]}</script>
 <script>
 (function () {
 "use strict";
@@ -171,6 +173,8 @@ function roleText(r) {
 function split(x) { return (x || "").split("|").map(function (a) { return a.trim(); }).filter(Boolean); }
 
 /* ---------- index ---------- */
+function loopOf(i) { return S[i].loop && S[i].unrecorded.indexOf("loop") < 0 ? S[i].source + "\u0000" + S[i].loop : ""; }
+function classText(x) { return (x || "").replace(/([a-z])([A-Z])/g, "$1 $2"); }
 function index(node, parent, depth) {
   NODES[node.id] = {node: node, parent: parent, depth: depth};
   if (node.level === "equipment") {
@@ -181,7 +185,9 @@ function index(node, parent, depth) {
       node.count += g.count;
       g.signals.forEach(function (i) {
         SIG[i] = {equipment: node.id, group: g.id};
-        if (!g.unrecorded) (LOOPS[g.source + "\u0000" + g.loop] = LOOPS[g.source + "\u0000" + g.loop] || []).push(i);
+        NODES["s" + i] = {node: {id: "s" + i, level: "tag", label: S[i].tag, signal: i, count: 1}, parent: g.id, depth: depth + 2};
+        if (S[i].asset_class && !node.cls) node.cls = S[i].asset_class;
+        if (loopOf(i)) (LOOPS[loopOf(i)] = LOOPS[loopOf(i)] || []).push(i);
       });
     });
   } else {
@@ -219,32 +225,37 @@ function roleOk(s) {
 }
 
 /* ---------- tree ---------- */
-var LEVELTXT = {site: "Site", area: "Area", unit: "Unit", equipment: "Equipment", loop: "Loop", unassigned: "Missing hierarchy fields"};
-function kids(n) { return n.level === "equipment" ? n.groups : (n.children || []); }
+var LEVELTXT = {site: "Site", area: "Area", unit: "Unit", equipment: "Equipment", variable: "Process variable", tag: "Historian tag", unassigned: "Missing hierarchy fields"};
+function kids(n) {
+  if (n.level === "equipment") return n.groups;
+  if (n.level === "variable") return n.signals.map(function (i) { return NODES["s" + i].node; });
+  return n.children || [];
+}
 function renderNode(n) {
-  var has = n.level !== "loop" && kids(n).length > 0;
-  var cls = "ti" + (n.unrecorded ? (n.level === "loop" ? " noloop" : " unrec") : "") + (n.level === "unassigned" ? " unassigned" : "");
+  var has = kids(n).length > 0, leaf = n.level === "tag";
+  var cls = "ti" + (leaf ? " tag" : "") + (n.unrecorded ? (n.level === "variable" ? " novar" : " unrec") : "") + (n.level === "unassigned" ? " unassigned" : "");
   var li = el("li", {
     role: "treeitem", id: "ti-" + n.id, "class": cls, tabindex: "-1",
     "aria-level": NODES[n.id].depth, "aria-selected": "false",
     "aria-expanded": has ? "false" : null,
-    "aria-label": (n.level === "loop" ? (n.unrecorded ? "" : "Loop ") : "") + n.label + ", " + LEVELTXT[n.level] + ", " + plural(n.count, "signal")
+    "aria-label": n.label + ", " + LEVELTXT[n.level] + ", " + (leaf ? S[n.signal].description || "no description" : plural(n.count, "tag"))
   });
   li.dataset.id = n.id;
   var row = el("div", {"class": "row"}, [
     el("span", {"class": "twisty", "aria-hidden": "true", text: has ? "\u25B8" : ""}),
-    n.level === "loop" ? el("span", {"class": "lvl", "aria-hidden": "true", text: n.unrecorded ? "" : "loop"}) : null,
     el("span", {"class": "lbl", text: n.level === "unassigned" ? "Unassigned (missing site, area, unit or equipment)" : n.label}),
-    el("span", {"class": "count", "aria-hidden": "true", text: String(n.count)})
+    leaf || n.cls ? el("span", {"class": "sub", "aria-hidden": "true", text: leaf ? S[n.signal].description : classText(n.cls)}) : null,
+    leaf ? null : el("span", {"class": "count", "aria-hidden": "true", text: String(n.count)})
   ]);
   row.addEventListener("click", function (ev) {
     if (ev.target.classList.contains("twisty") && has) { toggle(n.id); focusItem(li); return; }
     select(n.id); focusItem(li);
   });
+  if (leaf) row.title = S[n.signal].tag + ": " + S[n.signal].description;
   li.appendChild(row);
   if (has) {
     var ul = el("ul", {role: "group", hidden: true});
-    kids(n).forEach(function (c) { ul.appendChild(renderNode(c)); });
+    if (n.level !== "variable") kids(n).forEach(function (c) { ul.appendChild(renderNode(c)); });
     li.appendChild(ul);
   }
   NODES[n.id].li = li;
@@ -257,6 +268,8 @@ function setOpen(id, open) {
   var li = NODES[id].li;
   if (!li.hasAttribute("aria-expanded")) return;
   li.setAttribute("aria-expanded", open ? "true" : "false");
+  /* Tag rows are drawn when their variable is first opened, so a large catalogue loads quickly. */
+  if (open && !li.lastChild.firstChild) kids(NODES[id].node).forEach(function (c) { li.lastChild.appendChild(renderNode(c)); });
   li.lastChild.hidden = !open;
   li.firstChild.firstChild.textContent = open ? "\u25BE" : "\u25B8";
 }
@@ -309,20 +322,22 @@ function select(id, opts) {
   opts = opts || {};
   if (selectedNode && NODES[selectedNode]) NODES[selectedNode].li.setAttribute("aria-selected", "false");
   selectedNode = id;
+  reveal(id);
   var rec = NODES[id], li = rec.li;
   li.setAttribute("aria-selected", "true");
-  reveal(id);
+  setOpen(id, true);
   focusItem(li, true);
   li.firstChild.scrollIntoView({block: "nearest"});
   var n = rec.node;
   if (n.level === "equipment") { onlyGroup = null; renderEquipment(n); }
-  else if (n.level === "loop") { onlyGroup = n.id; renderEquipment(NODES[rec.parent].node); }
-  else { setOpen(id, true); renderBranch(n); }
+  else if (n.level === "variable") { onlyGroup = n.id; renderEquipment(NODES[rec.parent].node); }
+  else if (n.level === "tag") { onlyGroup = null; renderEquipment(NODES[SIG[n.signal].equipment].node); showSignal(n.signal); }
+  else renderBranch(n);
   if (!opts.keepScroll) view.scrollTop = 0;
 }
 function pathOf(n) {
   var out = [], id = n.id;
-  while (id) { var x = NODES[id].node; if (x.level !== "loop") out.unshift(x); id = NODES[id].parent; }
+  while (id) { var x = NODES[id].node; if (x.level !== "variable" && x.level !== "tag") out.unshift(x); id = NODES[id].parent; }
   return out;
 }
 function crumbs(n) {
@@ -369,7 +384,7 @@ function renderEquipment(eq) {
   view.appendChild(el("p", {"class": "muted", text: [
     "Class: " + (Object.keys(classes).join(", ") || "not recorded"),
     plural(all.length, "signal"),
-    plural(eq.groups.filter(function (g) { return !g.unrecorded; }).length, "recorded loop"),
+    plural(eq.groups.length, "process variable"),
     statusCounts(all)
   ].join(" | ")}));
   if (eq.unrecorded || pathOf(eq).some(function (x) { return x.unrecorded; }))
@@ -377,7 +392,7 @@ function renderEquipment(eq) {
   if (onlyGroup) {
     var g0 = NODES[onlyGroup].node;
     view.appendChild(el("p", {"class": "note"}, [
-      "Showing " + (g0.unrecorded ? "signals with no recorded loop" : "loop " + g0.label) + " only. ",
+      "Showing " + (g0.unrecorded ? "signals with no recorded variable" : g0.label.toLowerCase()) + " only. ",
       el("button", {type: "button", "class": "linkbtn", text: "Show all " + plural(all.length, "signal") + " on " + eq.label, onclick: function () { select(eq.id); }})
     ]));
   }
@@ -387,42 +402,41 @@ function renderEquipment(eq) {
     var rows = g.signals.filter(roleOk);
     hidden += g.signals.length - rows.length;
     if (!rows.length) return;
-    var sec = el("section", {"class": "group", "aria-label": g.unrecorded ? "No loop recorded" : "Loop " + g.label});
+    var sec = el("section", {"class": "group", "aria-label": g.label});
     sec.dataset.group = g.id;
-    sec.appendChild(el("h3", {}, g.unrecorded ? ["No loop recorded"] : ["Loop ", el("span", {"class": "mono", text: g.label})]));
-    var roles = {};
-    g.signals.forEach(function (i) { roles[S[i].role || "(none)"] = 1; });
-    sec.appendChild(el("div", {"class": "chips"}, [g.unrecorded ? "Roles here: " : "Roles recorded for this loop on this equipment: "].concat(
-      Object.keys(roles).map(function (r) { return el("span", {"class": "chip", title: roleText(r === "(none)" ? "" : r), text: r}); }))));
-    if (!g.unrecorded) {
-      var others = (LOOPS[g.source + "\u0000" + g.loop] || []).filter(function (i) { return SIG[i].equipment !== eq.id; });
-      if (others.length) {
-        var byEq = {};
-        others.forEach(function (i) { (byEq[SIG[i].equipment] = byEq[SIG[i].equipment] || []).push(i); });
-        sec.appendChild(el("p", {"class": "chips"}, ["Other signals with the same loop ID on other equipment: "].concat(
-          Object.keys(byEq).map(function (eid, k) {
-            var e2 = NODES[eid].node;
-            return el("span", {}, [k ? "; " : "", el("button", {type: "button", "class": "linkbtn", text: pathOf(e2).map(function (x) { return x.label; }).join(" / "), onclick: function () { select(SIG[byEq[eid][0]].group); }}),
-              " (" + byEq[eid].map(function (i) { return (S[i].role || "no role") + " " + S[i].tag; }).join(", ") + ")"]);
-          }))));
-      }
-    }
+    sec.appendChild(el("h3", {text: g.label}));
     sec.appendChild(el("div", {"class": "tablewrap"}, [signalTable(rows)]));
+    otherEquipment(g, eq).forEach(function (p) { sec.appendChild(p); });
     view.appendChild(sec);
   });
   if (hidden) view.appendChild(el("p", {"class": "note", text: plural(hidden, "signal") + " on this equipment hidden by the signal role filter."}));
 }
+/* A loop can measure on one item and act on another. Link the two, from recorded loop IDs only. */
+function otherEquipment(g, eq) {
+  var loops = {};
+  g.signals.forEach(function (i) { if (loopOf(i)) loops[loopOf(i)] = S[i].loop; });
+  return Object.keys(loops).map(function (key) {
+    var byEq = {};
+    LOOPS[key].forEach(function (i) { if (SIG[i].equipment !== eq.id) (byEq[SIG[i].equipment] = byEq[SIG[i].equipment] || []).push(i); });
+    if (!Object.keys(byEq).length) return null;
+    return el("p", {"class": "chips"}, ["Loop " + loops[key] + " also has signals on: "].concat(Object.keys(byEq).map(function (eid, k) {
+      return el("span", {}, [k ? "; " : "", el("button", {type: "button", "class": "linkbtn", text: NODES[eid].node.label, onclick: function () { revealSignal(byEq[eid][0]); }}),
+        " (" + byEq[eid].map(function (i) { return S[i].tag; }).join(", ") + ")"]);
+    })));
+  }).filter(Boolean);
+}
 function signalTable(rows) {
-  var t = el("table", {}, [el("thead", {}, [el("tr", {}, ["Role", "Historian tag", "Proposed name", "Description", "Units", "Status"].map(function (h) { return el("th", {scope: "col", text: h}); }))])]);
+  var t = el("table", {}, [el("thead", {}, [el("tr", {}, ["Role", "Historian tag", "Description", "Units", "Loop", "Proposed name", "Status"].map(function (h) { return el("th", {scope: "col", text: h}); }))])]);
   var tb = el("tbody");
   rows.forEach(function (i) {
     var s = S[i];
     var tr = el("tr", {"class": "sig s-" + s.status + (i === selectedSignal ? " cur" : "")}, [
       el("td", {title: roleText(s.role)}, [s.role ? el("strong", {text: s.role}) : notRecorded("none")]),
       el("td", {}, [el("button", {type: "button", "class": "tagbtn", text: s.tag, "aria-label": "Show details for " + s.tag, onclick: function () { showSignal(i); }})]),
-      el("td", {"class": "mono pname", text: s.canonical_name}),
       el("td", {}, [s.description ? s.description : notRecorded()]),
       el("td", {}, [s.units ? s.units : notRecorded("-")]),
+      el("td", {"class": "mono", text: loopOf(i) ? s.loop : ""}),
+      el("td", {"class": "mono pname", text: s.canonical_name}),
       el("td", {}, [badge(s.status)])
     ]);
     tr.dataset.sig = i;
@@ -558,12 +572,12 @@ function search() {
 function refreshView() {
   if (!selectedNode) return;
   var n = NODES[selectedNode].node;
-  if (n.level === "loop") renderEquipment(NODES[NODES[selectedNode].parent].node);
+  if (n.level === "tag") renderEquipment(NODES[SIG[n.signal].equipment].node);
+  else if (n.level === "variable") renderEquipment(NODES[NODES[selectedNode].parent].node);
   else if (n.level === "equipment") renderEquipment(n);
 }
 function revealSignal(i) {
-  select(SIG[i].equipment);
-  showSignal(i);
+  select("s" + i);
   var tr = view.querySelector("tr[data-sig='" + i + "']");
   if (tr) tr.scrollIntoView({block: "center", inline: "nearest"});
   view.scrollLeft = 0;
@@ -573,15 +587,15 @@ q.addEventListener("keydown", function (ev) { if (ev.key === "Escape") { q.value
 roleSel.addEventListener("change", function () { refreshView(); search(); });
 
 /* ---------- start ---------- */
-DATA.tree.forEach(function (n) { if (n.level !== "unassigned") setOpen(n.id, true); n.children.forEach(function (c) { if (n.level !== "unassigned") setOpen(c.id, true); }); });
+DATA.tree.forEach(function (n) { if (n.level !== "unassigned") setOpen(n.id, true); });
 var first = visibleItems()[0];
 if (first) focusItem(first, true);
 function welcome() {
   clear(view);
   view.appendChild(el("div", {"class": "welcome"}, [
     el("h2", {text: "Browse the tag catalogue"}),
-    el("p", {text: "Expand a site, area and unit in the tree, then select an equipment item to see all of its historian signals grouped by control loop. Select a loop under the equipment to see only that loop. Select a historian tag to see its proposed name, units, role, equipment path, review status and evidence."}),
-    el("p", {text: "Use the search box to find any tag, proposed name, equipment, loop or description, even in collapsed branches. Selecting a result opens its equipment in the tree."}),
+    el("p", {text: "Click down the tree: site, area, unit, equipment, process variable, then tag. Select an equipment item to see all of its historian tags, or a process variable to see only those. Select a tag to see its proposed name, units, role, equipment path, review status and evidence."}),
+    el("p", {text: "Use the search box to find any tag, proposed name, equipment, loop or description, even in collapsed branches. Selecting a result opens its place in the tree."}),
     el("p", {text: "Keyboard: Tab to the tree, then use the arrow keys to move, Right and Left to expand and collapse, and Enter to select."}),
     el("p", {}, ["Status key: ", badge("approved"), " ", badge("proposed"), " ", badge("review"), " ", badge("rejected"), " ", badge("excluded")])
   ]));
