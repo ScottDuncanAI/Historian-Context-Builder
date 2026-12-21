@@ -167,3 +167,15 @@ def test_formula_gaps():
     )[1]
     assert "missing formula input PT-9" in result["issues"]
     assert "invalid input E" in result["issues"]
+
+
+def test_unit_column_holding_engineering_units():
+    s = run({**BASE, "unit": "barg", "units": ""})[0]
+    assert "unit looks like engineering units. Map that column to units" in s["issues"]
+    assert s["status"] == "review"
+    assert not any("engineering units" in i for i in run(BASE)[0]["issues"])
+    percent = run({**BASE, "unit": "%"})[0]
+    assert any("engineering units" in i for i in percent["issues"])
+    blank = run({**BASE, "unit": ""})[0]
+    assert "missing unit" in blank["issues"]
+    assert not any("engineering units" in i for i in blank["issues"])
