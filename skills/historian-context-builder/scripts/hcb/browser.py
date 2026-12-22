@@ -180,7 +180,7 @@ def tree(signals):
     return nodes
 
 
-def payload(signals, title="Tag hierarchy"):
+def payload(signals, title="Tag hierarchy", display_labels=None):
     rows = []
     for s in signals:
         row = {k: s.get(k, "") for k in KEYS}
@@ -191,6 +191,7 @@ def payload(signals, title="Tag hierarchy"):
     for s in signals:
         status[s["status"]] = status.get(s["status"], 0) + 1
     return {
+        **({"display_labels": display_labels} if display_labels else {}),
         "title": title,
         "total": len(signals),
         "status": status,
@@ -216,10 +217,10 @@ def embed(obj):
     return text
 
 
-def write(path, signals, title="Tag hierarchy"):
+def write(path, signals, title="Tag hierarchy", display_labels=None):
     page = TEMPLATE.read_text(encoding="utf-8")
     page = page.replace("__TITLE__", html.escape(title)).replace(
-        "__DATA__", embed(payload(signals, title))
+        "__DATA__", embed(payload(signals, title, display_labels))
     )
     Path(path).write_text(page, encoding="utf-8")
 

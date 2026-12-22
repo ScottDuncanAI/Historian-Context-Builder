@@ -90,7 +90,7 @@ def audit(
         )
     if "tag_hierarchy.html" in manifest["outputs"]:
         require(
-            browser.extract(out / "tag_hierarchy.html") == browser.payload(ss),
+            browser.extract(out / "tag_hierarchy.html") == browser.payload(ss, display_labels=p.get("display_labels")),
             "tag_hierarchy mismatch",
         )
     loops = defaultdict(list)

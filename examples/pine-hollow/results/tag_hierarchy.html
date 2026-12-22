@@ -195,6 +195,41 @@ function index(node, parent, depth) {
     node.children.forEach(function (c) { index(c, node.id, depth + 1); node.count += c.count; });
   }
 }
+// Display names are scoped to the complete source path so repeated codes stay distinct.
+function prepareDisplayTree(nodes, signals, labels) {
+  var names = new Map(labels.map(function (r) { return [JSON.stringify(r.path), r.name]; }));
+  var unitsByArea = new Map(), areasByUnit = new Map();
+  function record(map, key, value) {
+    if (!map.has(key)) map.set(key, new Set());
+    map.get(key).add(value);
+  }
+  signals.forEach(function (s) {
+    record(unitsByArea, JSON.stringify([s.site, s.area]), s.unit);
+    record(areasByUnit, JSON.stringify([s.site, s.unit]), s.area);
+  });
+  function visit(n, parent, incomplete) {
+    if (n.level === "unassigned") {
+      n.children.forEach(function (c) { visit(c, [], true); });
+      return;
+    }
+    var path = parent.concat(n.value), name = names.get(JSON.stringify(path));
+    if (name && !n.unrecorded && name !== n.value) {
+      if (n.level === "equipment") n.label = n.value + " · " + name;
+      else if (n.level === "area") n.label = name + " (" + n.value + ")";
+      else n.label = name;
+    }
+    if (!n.children) return;
+    n.children.forEach(function (c) { visit(c, path, incomplete); });
+    if (incomplete || n.level !== "area" || n.children.length !== 1) return;
+    var unit = n.children[0];
+    if (unitsByArea.get(JSON.stringify(path)).size !== 1 ||
+        areasByUnit.get(JSON.stringify([path[0], unit.value])).size !== 1) return;
+    if (!name && unit.label !== n.value) n.label = unit.label + " (" + n.value + ")";
+    n.children = unit.children;
+  }
+  nodes.forEach(function (n) { visit(n, [], false); });
+}
+prepareDisplayTree(DATA.tree, S, DATA.display_labels || []);
 DATA.tree.forEach(function (n) { index(n, null, 1); });
 
 /* ---------- header ---------- */
@@ -483,6 +518,7 @@ function showSignal(i, opts) {
   path.appendChild(document.createTextNode(" "));
   path.appendChild(el("button", {type: "button", "class": "linkbtn", text: "Show equipment", onclick: function () { select(eqNode.id); NODES[eqNode.id].li.focus(); }}));
   field(dl, "Equipment path", path);
+  field(dl, "Source hierarchy codes (site / area / unit / equipment)", [s.site, s.area, s.unit, s.asset].map(function (v) { return v || "—"; }).join(" / "));
   field(dl, "Equipment class", s.asset_class);
   field(dl, "Instrument", s.instrument, {mono: true});
   field(dl, "Measurement location", s.location);
@@ -540,8 +576,9 @@ function showSignal(i, opts) {
 }
 
 /* ---------- search ---------- */
-var HAY = S.map(function (s) {
-  return [s.tag, s.canonical_name, s.site, s.area, s.unit, s.asset, s.loop, s.description, s.instrument, s.aliases].join("\n").toLowerCase();
+var HAY = S.map(function (s, i) {
+  var labels = pathOf(NODES[SIG[i].equipment].node).map(function (n) { return n.label; });
+  return [s.tag, s.canonical_name, s.site, s.area, s.unit, s.asset, s.loop, s.description, s.instrument, s.aliases].concat(labels).join("\n").toLowerCase();
 });
 function search() {
   var text = q.value.trim().toLowerCase(), words = text.split(/\s+/).filter(Boolean);
