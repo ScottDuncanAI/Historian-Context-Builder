@@ -7,7 +7,7 @@ import sqlite3
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from . import browser
+from . import browser, llm
 from .export import load, records, tree
 from .reconcile import issues, name, split
 from .tables import dump, filehash, read
@@ -92,6 +92,12 @@ def audit(
         require(
             browser.extract(out / "tag_hierarchy.html") == browser.payload(ss),
             "tag_hierarchy mismatch",
+        )
+    if "llm_context.md" in manifest["outputs"]:
+        require(
+            (out / "llm_context.md").read_text(encoding="utf-8")
+            == llm.render(ss, load(m / "relationships.json")),
+            "llm_context mismatch",
         )
     loops = defaultdict(list)
     classes = defaultdict(set)

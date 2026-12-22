@@ -2,11 +2,18 @@
 
 import csv
 import json
+import re
 import sqlite3
 from pathlib import Path
 
 from .export import load
 from .tables import filehash, norm
+
+# Words that describe the question or the symptom, not the measurement. Only dropped when the full
+# phrase finds nothing, because "low pressure steam" can also be the name of a header.
+FILLER = set(
+    ["a", "an", "and", "are", "at", "by", "do", "does", "from", "has", "have", "how", "i", "my", "on", "or", "our", "show", "me", "the", "to", "what", "was", "is", "of", "in", "for", "with", "why", "when", "which", "yesterday", "today", "last", "please", "trend", "plot", "give", "check", "find", "tag", "tags", "low", "lower", "high", "higher", "dropping", "falling", "drifting", "rising", "stuck", "sticking", "slow", "oscillating", "unstable", "erratic", "noisy", "wrong", "bad", "problem", "issue", "trouble"]
+)
 
 
 class Catalog:
@@ -44,39 +51,63 @@ class Catalog:
             db.close()
 
     def search_assets(self, text: str = "", asset_class: str = "") -> list:
-        """Find asset paths by substring and optional exact class."""
-        return [
-            a
-            for a in self.rows(
-                "select body from assets where instr(lower(path),lower(?))>0", (text,)
-            )
-            if not asset_class or a["asset_class"] == asset_class
-        ][:100]
+        """Find equipment by words in its path or class, such as "heating coil". Up to 100."""
+        words = norm(text).split("_") if norm(text) else []
+        found = []
+        for a in self.rows("select body from assets"):
+            # HeatingCoil also reads as "heating coil".
+            spaced = re.sub("([a-z])([A-Z])", r"\1 \2", a["asset_class"])
+            place = norm(" ".join([a["path"], a["asset_class"], spaced]))
+            if all(w in place for w in words) and (
+                not asset_class or a["asset_class"].casefold() == asset_class.casefold()
+            ):
+                found.append(
+                    {k: a[k] for k in ("path", "asset", "asset_class")}
+                    | {"tag_count": len(a["signals"])}
+                )
+        return found[:100]
 
     def get_tag_context(self, signal_id: str) -> list:
         """Inspect evidence and changes, including unresolved duplicates."""
         return self.rows("select body from signals where id=?", (signal_id,))
 
     def get_asset_tags(self, asset: str, source: str = "") -> list:
-        """List signals for an exact asset ID. Check the full path before choosing."""
-        return self.rows(
-            "select body from signals where asset=? and (?='' or source=?)",
-            (asset, source, source),
-        )
+        """List signals for an exact asset ID. Check the full path before choosing. Use get_tag_context for evidence."""
+        return [
+            brief(s)
+            for s in self.rows(
+                "select body from signals where asset=? and (?='' or source=?)",
+                (asset, source, source),
+            )
+        ]
 
     def get_control_loop(self, loop: str, source: str = "") -> list:
-        """Return every recorded role of a loop including mode and output."""
-        return self.rows(
-            "select body from signals where loop=? and (?='' or source=?)",
-            (loop, source, source),
-        )
+        """Return every recorded role of a loop including mode and output. Use get_tag_context for evidence."""
+        return [
+            brief(s)
+            for s in self.rows(
+                "select body from signals where loop=? and (?='' or source=?)",
+                (loop, source, source),
+            )
+        ]
 
     def get_related_assets(self, node: str, kind: str = "") -> list:
-        """One hop in either direction. Follow source and target to respect flow direction."""
-        return self.rows(
+        """One hop in either direction from equipment or a loop. Follow source and target to respect flow direction.
+
+        Tag links are left out unless you ask for a kind or start from a signal: ID.
+        """
+        edges = self.rows(
             "select body from edges where (src=? or dst=?) and (?='' or kind=?)",
             (node, node, kind, kind),
         )
+        if kind or node.startswith(("signal:", "alias:")):
+            return edges
+        return [
+            e
+            for e in edges
+            if not str(e["source"]).startswith(("signal:", "alias:"))
+            and not str(e["target"]).startswith("signal:")
+        ]
 
     def get_calculation_lineage(self, signal_id: str) -> list:
         """Walk recorded calculation inputs with cycle protection."""
@@ -137,6 +168,16 @@ class Catalog:
             ]
         return self.rows(sql + "limit ?", args + [limit])
 
+    def relaxed(self, text, asset="", role="", source="", prop=""):
+        """Retry without question and symptom words. Every remaining word must still match."""
+        words = norm(text).split("_")
+        ignored = [w for w in words if w in FILLER]
+        kept = " ".join(w for w in words if w and w not in FILLER)
+        if not ignored or not kept:
+            return [], []
+        found = self.find(kept, asset, role, source, prop)
+        return found, ignored if found else []
+
     def search_tags(
         self,
         text: str,
@@ -145,8 +186,15 @@ class Catalog:
         source: str = "",
         prop: str = "",
     ) -> list:
-        """Search by key terms, alias, instrument, tag or structured filters. Up to 20 leads."""
-        return [brief(s) for s in self.find(text, asset, role, source, prop)[:20]]
+        """Search by key terms, alias, instrument, tag or structured filters. Up to 20 leads.
+
+        If the full text finds nothing, question and symptom words such as "low" are ignored.
+        Check that each lead still means what was asked.
+        """
+        found = self.find(text, asset, role, source, prop)
+        if not found:
+            found, _ = self.relaxed(text, asset, role, source, prop)
+        return [brief(s) for s in found[:20]]
 
     def resolve_measurement(
         self,
@@ -157,32 +205,14 @@ class Catalog:
         prop: str = "",
     ) -> dict:
         """Use a measurement phrase or exact ID. Never select between competing candidates."""
-        phrase = " ".join(
-            w
-            for w in norm(text).split("_")
-            if w
-            not in [
-                "show",
-                "me",
-                "the",
-                "what",
-                "was",
-                "is",
-                "of",
-                "in",
-                "for",
-                "yesterday",
-                "today",
-                "last",
-                "please",
-                "trend",
-                "plot",
-                "give",
-            ]
-        )
+        asked = ["show", "me", "the", "what", "was", "is", "of", "in", "for", "yesterday", "today", "last", "please", "trend", "plot", "give"]
+        phrase = " ".join(w for w in norm(text).split("_") if w and w not in asked)
         found = self.find(text, asset, role, source, prop)
         if not found and phrase and phrase != text:
             found = self.find(phrase, asset, role, source, prop)
+        ignored = []
+        if not found:
+            found, ignored = self.relaxed(text, asset, role, source, prop)
         eligible = [s for s in found if s["status"] not in ("rejected", "excluded")]
         status = (
             "missing"
@@ -210,12 +240,13 @@ class Catalog:
                 )
                 or (asset and prop and role and not text.strip())
             )
-            if s["status"] == "approved" and confirmed:
+            if s["status"] == "approved" and confirmed and not ignored:
                 status = "resolved"
         return {
             "status": status,
             "candidates": [brief(s) for s in eligible[:20]],
             "truncated": len(found) > 20,
+            "ignored_words": ignored,
         }
 
     def get_historian_data(
@@ -265,8 +296,10 @@ def brief(s):
             "property",
             "role",
             "units",
+            "loop",
             "engineering",
             "status",
+            "issues",
         )
     }
 
