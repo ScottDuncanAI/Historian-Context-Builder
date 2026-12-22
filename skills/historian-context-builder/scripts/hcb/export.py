@@ -174,7 +174,7 @@ def package(out, signals, graph, policy, exceptions):
     keys = ["source", "tag", "canonical_name", "status", "signal_id"]
     csvout(out / "tag_cross_reference.csv", signals, keys)
     excel(out / "asset_hierarchy.xlsx", sorted(signals, key=tree), PATH + keys)
-    browser.write(out / "tag_hierarchy.html", signals)
+    browser.write(out / "tag_hierarchy.html", signals, display_labels=policy.get("display_labels"))
     llm.write(out / "llm_context.md", signals, edges)
     excel(
         out / "master_tag_dictionary.xlsx",

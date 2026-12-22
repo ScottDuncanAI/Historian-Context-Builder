@@ -84,7 +84,7 @@ work/v2/
 
 **tag_hierarchy.html** is a tag browser for process engineers. Double-click it. It opens in any modern browser with no server, internet connection or installation, so it can be copied to a plant laptop or emailed as one file.
 
-- **Browse.** Click down the tree: Site › Area › Unit › Equipment › Process variable › Tag. Equipment shows its class and every tag shows its description. Loop tags stay together, with PV, SP, OP, feedback and mode side by side. Points missing a site, area, unit or equipment sit under **Unassigned**.
+- **Browse.** Click down the tree: Site › Area › Unit › Equipment › Process variable › Tag. One-to-one area and unit pairs share a branch. When the policy supplies display names from plant records, the tree shows those names and tag details retain the original hierarchy codes. Equipment shows its class and every tag shows its description. Loop tags stay together, with PV, SP, OP, feedback and mode side by side. Points missing a site, area, unit or equipment sit under **Unassigned**.
 - **Find.** Search by original historian tag, proposed name, equipment, loop or description across the whole catalogue, even in collapsed branches. Selecting a result opens its place in the tree. Filter by signal role.
 - **Inspect.** Selecting a tag shows its source historian, proposed name, description, property, units, role, loop, equipment path, review status and the evidence behind each field change. Proposed and disputed mappings are labelled differently from approved ones.
 

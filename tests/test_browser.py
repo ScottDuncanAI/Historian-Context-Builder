@@ -262,3 +262,40 @@ def test_pine_hollow_places_every_bare_tag(tmp_path):
     assert [n["label"] for n in page["tree"]] == ["Pine Hollow Plant"]
     assert len(page["tree"][0]["children"]) == 8
     assert all(s["description"] and s["asset"] for s in page["signals"])
+
+
+def test_display_branches_keep_distinct_units_and_original_codes(tmp_path):
+    import json
+    import shutil
+    import subprocess
+
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("Node.js needed to exercise the offline browser")
+    ss = signals(
+        {"tag": "A", "area": "300", "unit": "PUR"},
+        {"tag": "B", "area": "400", "unit": "U2"},
+        {"tag": "C", "area": "400", "unit": "U3"},
+        {"tag": "D", "area": "500", "unit": "U3"},
+        {"tag": "E", "area": "600", "unit": ""},
+    )
+    labels = [{"path": ["S", "300"], "name": "Purification"},
+              {"path": ["S", "300", "PUR", "P-101"], "name": "Feed pump"}]
+    path = tmp_path / "page.html"
+    browser.write(path, ss, display_labels=labels)
+    page = path.read_text(encoding="utf-8")
+    script = page[page.index("function prepareDisplayTree"):page.index("prepareDisplayTree(DATA.tree")]
+    result = subprocess.run(
+        [node, "-e", script + """
+const data = JSON.parse(require('fs').readFileSync(0, 'utf8'));
+prepareDisplayTree(data.tree, data.signals, data.display_labels);
+console.log(JSON.stringify(data.tree));
+"""], input=json.dumps(browser.extract(path)), encoding="utf-8", capture_output=True, check=True)
+    site, unassigned = json.loads(result.stdout)
+    purification, multi, shared = site["children"]
+    assert purification["label"] == "Purification (300)"
+    assert purification["children"][0]["label"] == "P-101 · Feed pump"
+    assert [u["value"] for u in multi["children"]] == ["U2", "U3"]
+    assert shared["children"][0]["value"] == "U3"
+    assert unassigned["level"] == "unassigned"
+    assert browser.extract(path)["signals"][0]["unit"] == "PUR"
