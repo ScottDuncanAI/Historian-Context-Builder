@@ -70,6 +70,7 @@ Open **data_quality_report.html** first. The [field guide](skills/historian-cont
 work/v2/
   data_quality_report.html    point issues and checks
   tag_hierarchy.html          clickable equipment tree and tag details, works offline
+  llm_context.md              compact tag list and links to give to an LLM
   engineering_review.xlsx     editable copy for decisions
   asset_hierarchy.xlsx        points grouped by equipment
   master_tag_dictionary.xlsx  descriptions, changes and evidence
@@ -90,6 +91,31 @@ work/v2/
 The levels follow the site, area, unit and equipment order used in ISA-95 and ISA-88 equipment models. Process variables come last because a temperature describes a piece of equipment. The variable is a display group read from the recorded property, such as `jacket_inlet_temperature` under **Temperature**. The control loop stays on every tag, with links to other equipment in the same loop.
 
 The page is read-only. It is generated from the same signal records as the workbooks and the checker confirms it matches them. Try the prebuilt pages for [Pine Hollow Plant](examples/pine-hollow/README.md), a made-up plant with 500 tags, [HistorianRCA](examples/historianrca/results/tag_hierarchy.html) and a [small boiler-house example](examples/tag-browser/README.md) with repeated equipment names and missing fields. On GitHub, download the file and open it locally to use it.
+
+## Use it with an LLM
+
+The Excel and HTML files are for people. An LLM needs the same context in a smaller form, so it can pick the right tags for a troubleshooting question. There are two ways to give it that.
+
+| Option | Best for | What to do |
+|---|---|---|
+| **Paste the file** | One unit or a small plant | Attach `llm_context.md` to your chat or agent |
+| **Connect the server** | A whole plant | Let the LLM look up only the tags it needs |
+
+**llm_context.md** lists every tag with its meaning, units, role, loop and review status, grouped by equipment. It starts with the recorded links, such as `TIC-101 CASCADES_TO FIC-201`. The labels say what a tag is. The links say what can affect it. See the files for [HistorianRCA](examples/historianrca/results/llm_context.md) and the 500-tag [Pine Hollow Plant](examples/pine-hollow/results/llm_context.md). Attach it, then ask:
+
+> The TK-101 temperature is dropping. Which tags should I pull, in what order, and why?
+
+**The server** is a local [MCP](https://modelcontextprotocol.io/) server with read-only tools to search tags and equipment, list the tags on an item or loop, and follow links. To add it to Claude Code, replace both paths with full paths on your computer:
+
+```bash
+claude mcp add historian-context -- python "<skill folder>/scripts/context.py" serve "<output folder>"
+```
+
+Before you rely on either one:
+
+- **Links have to come from your records.** Add them under `relationships` in the policy file, or supply a drawing graph. Without links, the LLM knows where a tag is but not what affects it. HistorianRCA has links. Pine Hollow does not.
+- **There is no live historian connection.** The server can read a local CSV of samples, and only for tags an engineer has approved.
+- **Use an assistant cleared for your plant data.** The file contains tag names and equipment details.
 
 ## Tested on HistorianRCA
 
@@ -123,7 +149,7 @@ examples/historianrca/        simulated point list and engineering evidence
 examples/pine-hollow/         made-up plant with 500 bare tags and an instrument index
 examples/tag-browser/         small tag list for trying tag_hierarchy.html
 docs/                         diagram and drawing script
-tests/                        plant, data quality and tag browser tests
+tests/                        plant, data quality, tag browser and LLM context tests
 ```
 
 ## Development

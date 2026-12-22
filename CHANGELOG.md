@@ -3,6 +3,10 @@
 ## Unreleased
 
 - Added `tag_hierarchy.html`, an offline tag browser that clicks from site, area, unit and equipment to process variable and tag, with search, a role filter and tag details with evidence. The checker confirms it matches the signal records.
+- Added `llm_context.md`, a compact tag list with links and review status to give to an LLM. The checker confirms it matches the records.
+- Search now ignores question and symptom words, such as "low", when the full phrase finds nothing. These matches are leads and never count as resolved.
+- Equipment search now matches equipment class. Equipment and loop lookups return short records. Use `get_tag_context` for the evidence.
+- Added a README section on using the output with an LLM.
 - Added Pine Hollow Plant, a made-up example that organises 500 bare tags from an instrument index.
 - Added a small tag-browser example with repeated equipment names and missing hierarchy fields.
 - Fixed a blank process unit being reported as holding engineering units.
