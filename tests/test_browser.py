@@ -283,14 +283,14 @@ def test_display_branches_keep_distinct_units_and_original_codes(tmp_path):
               {"path": ["S", "300", "PUR", "P-101"], "name": "Feed pump"}]
     path = tmp_path / "page.html"
     browser.write(path, ss, display_labels=labels)
-    page = path.read_text()
+    page = path.read_text(encoding="utf-8")
     script = page[page.index("function prepareDisplayTree"):page.index("prepareDisplayTree(DATA.tree")]
     result = subprocess.run(
         [node, "-e", script + """
 const data = JSON.parse(require('fs').readFileSync(0, 'utf8'));
 prepareDisplayTree(data.tree, data.signals, data.display_labels);
 console.log(JSON.stringify(data.tree));
-"""], input=json.dumps(browser.extract(path)), text=True, capture_output=True, check=True)
+"""], input=json.dumps(browser.extract(path)), encoding="utf-8", capture_output=True, check=True)
     site, unassigned = json.loads(result.stdout)
     purification, multi, shared = site["children"]
     assert purification["label"] == "Purification (300)"
