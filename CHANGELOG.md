@@ -9,6 +9,10 @@
 - Added a README section on using the output with an LLM.
 - Added Pine Hollow Plant, a made-up example that organises 500 bare tags from an instrument index.
 - Added a small tag-browser example with repeated equipment names and missing hierarchy fields.
+- A ratio can be given the unit `dimensionless` in evidence or review. A blank or `-` unit still needs an answer.
+- An output described as going to another loop's setpoint is no longer flagged as a setpoint.
+- A point the reviewer excluded or rejected no longer blocks the point that stays, such as a lowercase duplicate.
+- The `InstrumentTag` header is recognised as the instrument.
 - Fixed a blank process unit being reported as holding engineering units.
 
 ## 0.1.1

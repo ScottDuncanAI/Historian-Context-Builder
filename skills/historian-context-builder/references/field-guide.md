@@ -4,7 +4,7 @@ Pass UTF-8 (or Windows-1252) CSV, TSV or a first-sheet XLSX with values and one 
 
 ## Inventory
 
-Only tag is required. Supported aliases include Point Name, TagName, Descriptor, EngUnits, PointID, Server and Equipment ID. unit means production unit. units means engineering units. Inspect ambiguous headers first. source is a historian instance, point_id is native and stable. A missing ID falls back to exact tag within source. A rename then looks like a removal and addition. Never trim a native tag to authorise a join. Fix identity defects upstream and retain a crosswalk.
+Only tag is required. Supported aliases include Point Name, TagName, Descriptor, EngUnits, InstrumentTag, PointID, Server and Equipment ID. unit means production unit. units means engineering units. A blank or - in units counts as missing. For a true ratio give dimensionless in the evidence or the review. Inspect ambiguous headers first. source is a historian instance, point_id is native and stable. A missing ID falls back to exact tag within source. A rename then looks like a removal and addition. Never trim a native tag to authorise a join. Fix identity defects upstream and retain a crosswalk.
 
 Other columns include site, area, unit, asset, asset_class, property, role, units, description, location, material, instrument, loop, aliases, range_lo, range_hi, formula, inputs, states. Use a pipe between aliases or exact same-server input tags. Store digital meanings in states. Additional columns such as datatype, quality, timestamps and compression remain in raw.
 
