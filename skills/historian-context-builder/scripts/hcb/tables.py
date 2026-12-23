@@ -29,7 +29,7 @@ HEADERS = {
     "unit": "process_unit owning_unit",
     "asset": "equipment equipment_id asset_id element",
     "role": "signal_role",
-    "instrument": "instrument_id instrument_tag",
+    "instrument": "instrument_id instrument_tag instrumenttag",
     "source": "historian_server server",
     "point_id": "pointid",
     "range_lo": "low lrv range_low",

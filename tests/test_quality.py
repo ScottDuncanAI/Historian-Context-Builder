@@ -179,3 +179,58 @@ def test_unit_column_holding_engineering_units():
     blank = run({**BASE, "unit": ""})[0]
     assert "missing unit" in blank["issues"]
     assert not any("engineering units" in i for i in blank["issues"])
+
+
+def decide(rows, decisions, evidence=()):
+    first, _ = reconcile(rows, list(evidence), {}, {}, [])
+    reviews = [
+        {
+            "signal_id": s["signal_id"],
+            "fingerprint": s["fingerprint"],
+            "decision": d,
+            "reviewer": "test",
+            "reason": "simulated",
+        }
+        for s, d in zip(first, decisions)
+    ]
+    return reconcile(rows, list(evidence), {}, {}, reviews)[0]
+
+
+def test_dimensionless_ratio_can_be_approved():
+    row = BASE | {
+        "tag": "RATIO", "property": "ratio", "description": "Steam to feed ratio", "units": "-",
+    }
+    assert "missing units" in decide([row], ["approve"])[0]["issues"]
+    cited = [{"source": "H1", "tag": "RATIO", "units": "unitless", "evidence": "narrative 3"}]
+    s = decide([row], ["approve"], cited)[0]
+    assert s["status"] == "approved" and s["units"] == "dimensionless"
+    assert not s["conflicts"] and "in dimensionless" not in s["engineering"]
+
+
+@pytest.mark.parametrize(
+    "description,role,flagged",
+    [
+        ("TIC-1 output to FIC-2 setpoint", "OP", False),
+        ("TIC-1 output to FIC-2 setpoint", "PV", True),
+        ("TIC-1 setpoint", "OP", True),
+        ("Controller setpoint output", "OP", True),
+    ],
+)
+def test_output_that_drives_a_setpoint(description, role, flagged):
+    row = BASE | {"property": "demand", "units": "%", "description": description, "role": role}
+    assert ("description suggests setpoint" in run(row)[0]["issues"]) is flagged
+
+
+@pytest.mark.parametrize("out", ["exclude", "reject"])
+def test_excluded_duplicate_does_not_block_the_valid_point(out):
+    rows = [BASE | {"point_id": "1"}, BASE | {"point_id": "2", "tag": "pt-9"}]
+    both = decide(rows, ["approve", "approve"])
+    assert all("duplicate identity" in s["issues"] for s in both)
+    kept, dropped = decide(rows, ["approve", out])
+    assert kept["status"] == "approved" and dropped["status"] == out.rstrip("e") + "ed"
+
+
+def test_instrument_tag_header(tmp_path):
+    f = tmp_path / "t.csv"
+    f.write_text("Point Name,InstrumentTag\nFIC-1.PV,FT-1\n")
+    assert read(f) == [{"tag": "FIC-1.PV", "instrument": "FT-1"}]

@@ -40,6 +40,10 @@ UNIT_ALIAS = {
     "m3/hr": "m3/h",
     "DEGC": "degC",
     "% open": "% open",
+    "DIMENSIONLESS": "dimensionless",
+    "UNITLESS": "dimensionless",
+    "unitless": "dimensionless",
+    "Dimensionless": "dimensionless",
 }
 FIELDS = [
     "site",
@@ -125,6 +129,18 @@ ENG_UNITS = {
     for u in "degC degF °C °F % bar barg bara kPa Pa MPa psi psig psia mbar kg/h kg/s t/h "
     "lb/h m3/h L/min gpm mm kW MW rpm Hz ppm pH mS/cm".split()
 }
+
+
+def drives_setpoint(description):
+    """True for "output to TIC-202 setpoint" or "sets FIC-303 setpoint", where the
+    setpoint belongs to the loop being driven and the point itself is an output."""
+    return bool(
+        re.search(
+            r"\boutput\b.*\b(?:to|sets|drives)\b.*\bsetpoint\b",
+            description,
+            re.IGNORECASE,
+        )
+    )
 
 
 def issues(s):
@@ -214,6 +230,12 @@ def issues(s):
         ("mode", ("MODE",)),
         ("output", ("OP", "CMD")),
     ]:
+        if (
+            word == "setpoint"
+            and s["role"] in ("OP", "CMD")
+            and drives_setpoint(s["description"])
+        ):
+            continue
         if word in desc and s["role"] not in roles:
             out.append("description suggests " + word)
     return out
@@ -263,7 +285,7 @@ def propose(raw, refs, policy, nodes, taps, graph_hash):
             or (k != "units" and empty(old))
             or (k == "description" and norm(old) == norm(tag))
         )
-        if k == "units" and norm(old) in PLACEHOLDERS:
+        if k == "units" and (norm(old) in PLACEHOLDERS or old == "-"):
             absent = True
         if not absent and not override:
             s["conflicts"].append(f"{k}: {old} vs {v} ({why})")
@@ -393,14 +415,16 @@ def reconcile(rows, evidence, policy, graph, reviews):
         s["canonical_name"] = name(s, policy)
         s["action"] = action
         signals.append(s)
+    # A point the reviewer took out no longer competes with the one that stays.
+    kept = [s for s in signals if s["action"] not in ("exclude", "reject")]
     tagcounts = Counter(
-        (s["source"].casefold(), s["tag"].strip().casefold()) for s in signals
+        (s["source"].casefold(), s["tag"].strip().casefold()) for s in kept
     )
     idcounts = Counter(s["signal_id"] for s in signals)
-    names = Counter(s["canonical_name"] for s in signals)
+    names = Counter(s["canonical_name"] for s in kept)
     bytag = {(s["source"], s["tag"]): s for s in signals}
     duplicates = Counter(
-        (s["source"], s["unit"], norm(s["description"]), s["role"]) for s in signals
+        (s["source"], s["unit"], norm(s["description"]), s["role"]) for s in kept
     )
     for s in signals:
         problems = issues(s)
@@ -456,7 +480,9 @@ def reconcile(rows, evidence, policy, graph, reviews):
                     "Associated asset " + s["asset"] if s["asset"] else "",
                     s["location"].rstrip("."),
                     ROLES.get(s["role"], "Unknown role").capitalize()
-                    + (" in " + s["units"] if s["units"] and s["units"] != "-" else ""),
+                    + (" in " + s["units"]
+                       if s["units"] not in ("", "-", "dimensionless")
+                       else ""),
                 ],
             )
         )
